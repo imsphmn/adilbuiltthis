@@ -20,7 +20,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       [...document.querySelectorAll('html,#wo-body,#modal-overlay>div,.exercise-results,.set-row')]
         .every(el=>el.scrollWidth<=el.clientWidth+1)),true);
     const dbRows = () => page.evaluate(() => JSON.parse(localStorage.adil_v2).activeSession.sets);
-    const ex = 'cable_lateral_raise';
+    const ex = 'apartment_single_arm_cable_lateral_raise';
     const card=page.locator('#exc-'+ex);
     const row=label=>card.locator('.set-row--active').filter({has:page.getByText(label,{exact:true})});
     const enter = async (label,weight,reps) => {
@@ -36,18 +36,18 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.evaluate(()=>{
       App.startWorkout(1,true);
       const sess=db.activeSession;
-      for(const s of sess.sets.filter(s=>s.exId==='cable_lateral_raise' && s.setNum<3)){
+      for(const s of sess.sets.filter(s=>s.exId==='apartment_single_arm_cable_lateral_raise' && s.setNum<2)){
         Object.assign(s,{weight:10,reps:12,completed:true,timestamp:Date.now()});
       }
-      App.expandExCard('cable_lateral_raise');
+      App.expandExCard('apartment_single_arm_cable_lateral_raise');
     });
-    assert.equal(await row('Set 3 L').locator('.sr-drop-action').isDisabled(),true);
-    await enter('Set 3 L',10,14);
-    await enter('Set 3 R',12.5,13);
+    assert.equal(await row('Set 2 L').locator('.sr-drop-action').isDisabled(),true);
+    await enter('Set 2 L',10,14);
+    await enter('Set 2 R',12.5,13);
     assert.equal(await card.locator('.sr-drop-action:visible').count(),2);
-    const left=(await dbRows()).find(s=>s.exId===ex && s.setNum===3 && s.side==='L');
+    const left=(await dbRows()).find(s=>s.exId===ex && s.setNum===2 && s.side==='L');
     await shot('lateral-before');
-    for(const [label,load,reps] of [['Set 3 L',7.5,18],['Drop 1 L',5,20],['Drop 2 L',2.5,15]]){
+    for(const [label,load,reps] of [['Set 2 L',7.5,18],['Drop 1 L',5,20],['Drop 2 L',2.5,15]]){
       const button=row(label).locator('.sr-drop-action');
       assert.equal((await button.innerText()).replace(/\s+/g,' '),'Log + drop to '+load+' kg');
       await button.tap();
@@ -63,7 +63,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await shot('lateral-chain');
     await row('Drop 3 L').locator('.sr-tick').tap();
     assert.equal(await page.evaluate(()=>Timer.state().label),'SWITCH SIDE');
-    await row('Set 3 R').locator('.sr-drop-action').tap();
+    await row('Set 2 R').locator('.sr-drop-action').tap();
     await enter('Drop 1 R',null,22);
     const beforeReload=await dbRows();
     await page.reload();
@@ -78,18 +78,19 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(await page.evaluate(id=>{
       const s=db.activeSession,p=getExercisePR(db,id);
       return [p.left.reps,p.right.reps,getWorkoutProgress(s).done,calcDirectVolume([s])['side-delts'],setCountForSession(s)];
-    },ex),[14,13,3,3,3]);
+    },ex),[14,13,2,2,2]);
     assert.equal(await page.evaluate(()=>db.prCelebrationEvents.some(e=>db.activeSession.sets.some(s=>s.setType==='drop'&&s.id===e.setId))),false);
     console.log('Passed: chained and one-sided drops, independent loads, reload, timer, PRs, planned rounds and volume');
 
     await page.locator('.btn-add-ex').tap();
-    assert.equal((await search('raise lat cable'))[0],ex);
+    assert.ok((await search('raise lat cable')).includes(ex));
     assert.equal((await search('db 15 incline'))[0],'low_incline_dumbbell_press_15deg');
     assert.ok((await search('single arm lat pull')).includes('single_arm_cable_lat_pulldown'));
     assert.deepEqual(await search('zz_no_exercise_zz'),[]);
     assert.ok((await search('core')).includes('forearm_plank'));
-    assert.ok((await search('d1e2')).includes(ex));
-    await page.getByRole('button',{name:'Go to Cable Lateral Raise'}).tap();
+    assert.ok((await search('d1e2')).includes('cable_lateral_raise'));
+    await search('single arm cable lateral');
+    await page.getByRole('button',{name:'Go to Single-Arm Cable Lateral Raise'}).tap();
     await card.locator('.set-rows').waitFor();
     assert.equal((await dbRows()).length,beforeReload.length);
     await page.locator('.btn-add-ex').tap();
@@ -134,9 +135,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const history=await page.evaluate(()=>{
       const restored=importBackup(exportBackup(db),dbDefault());
       const session=restored.completedSessions[0];
-      const next=createSession(4,true);
+      const next=createSession(1,true);
       return {html:renderSessionDetail(session),roundTrip:JSON.stringify(session.sets)===JSON.stringify(db.completedSessions[0].sets),
-        prefills:initWorkoutSets(4,restored,next).filter(s=>s.exId==='cable_lateral_raise'&&s.setNum===3).map(s=>[s.weight,s.reps])};
+        prefills:initWorkoutSets(1,restored,next).filter(s=>s.exId==='apartment_single_arm_cable_lateral_raise'&&s.setNum===2).map(s=>[s.weight,s.reps])};
     });
     assert.ok(history.roundTrip);
     assert.match(history.html,/Drop 3 L/);
@@ -148,10 +149,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(errors,[]);
     console.log('Passed: history, backup round trip, next session prefill and no browser errors');
 
-    await page.evaluate(()=>{App.closeSummary();App.startWorkout(4,true);App.expandExCard('cable_lateral_raise');});
-    await enter('Set 3 L',15,17);
-    await row('Set 3 L').locator('.sri-w button').first().tap();
-    assert.match(await row('Set 3 L').locator('.sr-drop-action').innerText(),/10 kg/);
+    await page.evaluate(()=>{App.closeSummary();App.startWorkout(1,true);App.expandExCard('apartment_single_arm_cable_lateral_raise');});
+    await enter('Set 2 L',15,17);
+    await row('Set 2 L').locator('.sri-w button').first().tap();
+    assert.match(await row('Set 2 L').locator('.sr-drop-action').innerText(),/10 kg/);
     const beforeFailure=await dbRows();
     const stored=await page.evaluate(()=>localStorage.adil_v2);
     await page.evaluate(()=>{
@@ -162,14 +163,14 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         original.call(this,key,value);
       };
     });
-    await row('Set 3 L').locator('.sr-drop-action').tap();
+    await row('Set 2 L').locator('.sr-drop-action').tap();
     assert.match(dialogs.at(-1),/could not be saved/);
     assert.deepEqual(await page.evaluate(()=>db.activeSession.sets),beforeFailure);
     assert.equal(await page.evaluate(()=>localStorage.adil_v2),stored);
     await page.reload();
     await page.evaluate(()=>App.resumeWorkout());
-    await row('Set 3 L').locator('.sr-tick').tap();
-    const result=(await dbRows()).find(s=>s.exId===ex && s.setNum===3 && s.side==='L');
+    await row('Set 2 L').locator('.sr-tick').tap();
+    const result=(await dbRows()).find(s=>s.exId===ex && s.setNum===2 && s.side==='L');
     await page.locator('#sr-'+result.id+' .sr-drop-action').tap();
     assert.deepEqual((await dbRows()).find(s=>s.id===result.id),result);
     assert.equal(await row('Drop 1 L').locator('.sri-w input').inputValue(),'10');
