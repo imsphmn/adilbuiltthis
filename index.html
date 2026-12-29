@@ -1483,7 +1483,7 @@ body.momentum-theme-5 .es-offscreen::after { animation-play-state:paused!importa
 <input type="file" id="importFile" accept=".json" style="position:absolute;opacity:0;width:0;height:0">
 <script>
 'use strict';
-const APP_VERSION = '3.12.1';
+const APP_VERSION = '3.12.2';
 const PROGRAM_NAME = 'Apartment Gym Hypertrophy';
 const PROGRAMME_ID = 'adil_apartment_hypertrophy_2026_12';
 const PROGRAMME_DEFINITION_VERSION = '1.0';
@@ -3958,7 +3958,7 @@ var RUSHED_MODE_LIMITS = {
   }
 };
 
-function setHasStarted(set) { return !!(set && (set.completed || set.startedAt || set.draftTouched || set.weightEdited || set.repsEdited || set.lastLoadApplied || set.note)); }
+function setHasStarted(set) { return !!(set && (apartmentLoadEdits.has(set) || set.completed || set.startedAt || set.draftTouched || set.weightEdited || set.repsEdited || set.lastLoadApplied || set.note)); }
 function applyRushedModeToSession(session) {
   if (!session || session.rushedModeApplied) return 0;
   session.rushedModeApplied=true;
@@ -4648,12 +4648,22 @@ function getApartmentLoadHints(data,ex,sets){
     return {side:side,kind:'none'};
   });
 }
-function renderApartmentLoadHints(data,ex,sets){
-  var hints=getApartmentLoadHints(data,ex,sets);
+// Estimate edits survive re-renders, but are deliberately not part of the saved workout draft.
+var apartmentLoadEdits=new WeakMap();
+function getApartmentLoadPreview(data,ex,set,hints){
+  if(!ex.apartment||ex.measurementMode==='bodyweight'||!apartmentLoadCanFill(set))return null;
+  var edited=apartmentLoadEdits.get(set);
+  if(edited)return edited;
+  var hint=(hints||getApartmentLoadHints(data,ex,[set])).find(function(h){
+    return h.side===normalizeSide(set.side)&&(h.kind==='estimate'||h.kind==='last');
+  });
+  return hint?{hint:hint,weight:hint.weight,edited:false}:null;
+}
+function renderApartmentLoadHints(data,ex,sets,hints){
+  hints=hints||getApartmentLoadHints(data,ex,sets);
   if(!hints.length)return '';
   var none=hints.every(function(h){return h.kind==='none';});
   if(none)return '<div class="load-reference">No comparable load saved. Try a light warm-up and build to a controlled working weight.</div>';
-  var canApply=hints.some(function(h){return h.kind==='last'||h.kind==='estimate';});
   var estimated=hints.some(function(h){return h.kind==='estimate';});
   return '<div class="load-reference">'+hints.map(function(h){
     var prefix=h.side?h.side+': ':'';
@@ -4664,9 +4674,7 @@ function renderApartmentLoadHints(data,ex,sets){
     var label=h.kind==='estimate'?'Starting estimate':'Last load';
     return '<p><strong>'+prefix+label+': '+h.weight+' '+esc(h.units)+(ex.loadConvention==='per-hand'?' per hand':'')+'</strong>'+
       (h.kind==='estimate'?'<br>Based on '+esc(reference):'')+'</p>';
-  }).join('')+(estimated?'<p>Warm up lighter first. Different equipment can feel heavier at the same number.</p>':'')+
-    (canApply?'<button type="button" class="btn-ghost btn-sm" data-exercise="'+esc(ex.id)+'" onclick="App.applyApartmentLoadHints(this.dataset.exercise)">'+
-      (estimated?'Use suggested loads':'Use last load')+'</button>':'')+'</div>';
+  }).join('')+(estimated?'<p>Warm up lighter first. Different equipment can feel heavier at the same number.</p>':'')+'</div>';
 }
 function getPreviousPerformanceSet(dbRef,exerciseId,set) {
   if(set.setType==='drop')return null;
@@ -5775,8 +5783,9 @@ function renderExCard(exId, sess, db, exState) {
 
   var slotIdForExercise=slotForExercise&&slotForExercise.slotId;
   var performanceBox=renderCompactExerciseRecords(db,exId,slotIdForExercise,slotForExercise);
+  var hints=getApartmentLoadHints(db,ex,exSets);
   var setRows = exSets.map(function(s) {
-    return renderSetRow(s,getPreviousPerformanceSet(db,exId,s),ex);
+    return renderSetRow(s,getPreviousPerformanceSet(db,exId,s),ex,hints);
   }).join('');
   var collapsibles=renderCoachingTips(ex,sess,slotForExercise);
   var noteVal = (sess.exNotes && sess.exNotes[exId]) || '';
@@ -5794,7 +5803,7 @@ function renderExCard(exId, sess, db, exState) {
         (ex.apartment&&ex.loadConvention?'<span class="xb">'+(ex.loadConvention==='per-hand'?'Load per hand':'One dumbbell')+'</span>':'')+
       '</div>' +
       '<div id="performance-'+exId+'">'+performanceBox+'</div>' +
-      '<div id="load-reference-'+exId+'">'+renderApartmentLoadHints(db,ex,exSets)+'</div>' +
+      '<div id="load-reference-'+exId+'">'+renderApartmentLoadHints(db,ex,exSets,hints)+'</div>' +
     '</div>' +
     '<div class="set-rows" id="sets-'+exId+'">'+setRows+'</div>' +
     '<div class="set-add-row">' +
@@ -5830,9 +5839,9 @@ function pendingLateralDrop(session) {
 }
 
 // Use display order: warm-up replacements and extra sets need not be numbered last.
-function isLateralDropTail(session,set) {
+function isLateralDropTail(session,set,units) {
   if(!session || !acceptsQuickLateralDrop(set.exId) || set.skipped ||
-     (set.setType!=='working' && set.setType!=='drop') || (set.units||'kg')!=='kg')return false;
+     (set.setType!=='working' && set.setType!=='drop') || (units||set.units||'kg')!=='kg')return false;
   for(var i=session.sets.length-1;i>=0;i--){
     var row=session.sets[i];
     if(row.exId===set.exId && row.side===set.side && !row.skipped &&
@@ -5848,11 +5857,11 @@ function dropLabel(set,sets) {
   var chain=set.dropParentId && sets.filter(function(r){return r.dropParentId===set.dropParentId;});
   return 'Drop'+(chain?' '+(chain.indexOf(set)+1):'')+(set.side?' '+set.side:'');
 }
-function lateralDropAction(set) {
-  if(!isLateralDropTail(db.activeSession,set))return '';
-  var weight=nextLateralLoad(set);
+function lateralDropAction(set,preview) {
+  if(!isLateralDropTail(db.activeSession,set,preview&&preview.hint.units))return '';
+  var shown=preview?Object.assign({},set,{weight:preview.weight}):set,weight=nextLateralLoad(shown);
   if(set.completed && !weight)return '';
-  return '<button type="button" class="sr-drop-action" data-set="'+esc(set.id)+'"'+(weight?'':set.weight?' hidden':' disabled')+
+  return '<button type="button" class="sr-drop-action" data-set="'+esc(set.id)+'"'+(weight?'':shown.weight?' hidden':' disabled')+
     ' onclick="event.stopPropagation();App.logAndDrop(this.dataset.set)">'+icon('arrowUp')+
     (set.completed?'Drop ':'Log + drop ')+'<span>'+(weight?'to '+weight:'2.5')+' kg</span></button>';
 }
@@ -5865,7 +5874,7 @@ function updateLateralDropAction(row,set) {
   button.querySelector('span').textContent=(weight?'to '+weight:'2.5')+' kg';
 }
 
-function renderSetRow(s, prevSet, ex) {
+function renderSetRow(s, prevSet, ex, hints) {
   if(ex.timed||s.measurementMode==='timed')return renderTimedSetRow(s,prevSet,ex);
   var isDrop=s.setType==='drop';
   var label = s.setType==='warmup' ? 'Warm-up'+(s.side?' '+s.side:'') : isDrop ? dropLabel(s,db.activeSession.sets) : 'Set '+s.setNum+(s.side?' '+s.side:'');
@@ -5883,9 +5892,12 @@ function renderSetRow(s, prevSet, ex) {
       '<span class="sr-skip-badge">'+(s.rushedMode ? 'Rushed Mode' : 'Skipped')+'</span>' +
       '<button class="btn-ghost btn-xs" onclick="App.undoSkip(\'' + s.id + '\')">Undo</button>'+delBtn+'</div>';
   }
-  var w = s.weight !== undefined && s.weight !== null ? s.weight : s.suggestedWeight || 0;
+  var preview=getApartmentLoadPreview(db,ex,s,hints);
+  if(preview)units=preview.hint.units;
+  var w = preview?preview.weight:s.weight !== undefined && s.weight !== null ? s.weight : s.suggestedWeight || 0;
   var r = s.reps !== undefined && s.reps !== null ? s.reps : s.suggestedReps !== undefined && s.suggestedReps !== null ? s.suggestedReps : ex.rMin;
-  var prevLine = isDrop ? 'Optional' : s.loadSuggestion&&s.loadSuggestion.kind==='estimate'&&!s.weightEdited?'Starting estimate':prevSet ? ('Last: '+formatPerformanceLine(prevSet)) : 'First time';
+  var prevLine = isDrop ? 'Optional' : preview ? (preview.edited?'Edited load':preview.hint.kind==='estimate'?'Starting estimate':'Last load') :
+    s.loadSuggestion&&s.loadSuggestion.kind==='estimate'&&!s.weightEdited?'Starting estimate':prevSet ? ('Last: '+formatPerformanceLine(prevSet)) : 'First time';
   if((isDrop||ex.apartment) && !r)r='';
   var bodyweight=s.measurementMode==='bodyweight';
   var fixedBodyweight=ex.apartment&&bodyweight;
@@ -5900,7 +5912,7 @@ function renderSetRow(s, prevSet, ex) {
       '<div class="sri-ctrl sri-w'+(fixedBodyweight?' is-fixed-bodyweight':'')+'">' +
         (fixedBodyweight?'<span class="sri-kg">Bodyweight</span><input class="sri-inp" type="hidden" value="0">':
         '<button class="sri-adj" onclick="App.adjWeight(\'' + s.id + '\',-2.5)">−</button>' +
-        '<input class="sri-inp" aria-label="'+esc(label)+' load" type="number" inputmode="decimal" step="0.5" min="0" value="'+(bodyweight||ex.apartment&&s.weight==null?'':w)+'" '+(bodyweight?'placeholder="BW"':'')+' ' +
+        '<input class="sri-inp" aria-label="'+esc(label)+' load" type="number" inputmode="decimal" step="0.5" min="0" value="'+(bodyweight||w==null||!preview&&ex.apartment&&s.weight==null?'':w)+'" '+(bodyweight?'placeholder="BW"':'')+(preview?' data-load-preview':'')+' ' +
           'onchange="App.setWeight(\'' + s.id + '\',this.value)" ' +
           'oninput="App.setWeight(\'' + s.id + '\',this.value)">' +
         '<button class="sri-adj" onclick="App.adjWeight(\'' + s.id + '\',2.5)">+</button>' +
@@ -5914,7 +5926,7 @@ function renderSetRow(s, prevSet, ex) {
         '<button class="sri-adj" onclick="App.adjReps(\'' + s.id + '\',1)">+</button>' +
       '</div>' +
       '<button class="sr-tick" onclick="App.completeSet(\'' + s.id + '\')" aria-label="Log set">'+icon('check')+'</button>' +
-    '</div>'+lateralDropAction(s)+'</div>';
+    '</div>'+lateralDropAction(s,preview)+'</div>';
 }
 
 function renderAddExerciseModal() {
@@ -6658,7 +6670,7 @@ var App = (function() {
       if(!set)return;
       if(row.querySelector('[data-hold-seconds]')){readHoldFields(row,set);return;}
       var inputs=row.querySelectorAll('.sri-inp');
-      if(inputs[0]){var weight=parseFiniteNumber(inputs[0].value);if(weight!==null&&weight!==Number(set.weight)){set.weight=Math.max(0,weight);set.weightEdited=true;set.draftTouched=true;set.startedAt=set.startedAt||Date.now();}}
+      if(inputs[0]&&!inputs[0].hasAttribute('data-load-preview')){var weight=parseFiniteNumber(inputs[0].value);if(weight!==null&&weight!==Number(set.weight)){set.weight=Math.max(0,weight);set.weightEdited=true;set.draftTouched=true;set.startedAt=set.startedAt||Date.now();}}
       if(inputs[1]){var reps=parseFiniteNumber(inputs[1].value);if(reps!==null&&reps!==Number(set.reps)){set.reps=Math.max(0,Math.floor(reps));set.repsEdited=true;set.draftTouched=true;set.startedAt=set.startedAt||Date.now();}}
     });
     dbSave(db);
@@ -6670,11 +6682,25 @@ var App = (function() {
     return db.activeSession.sets.find(function(s){ return s.id === setId; }) || null;
   }
 
+  function editApartmentPreview(set,ex,row,value){
+    var input=row&&row.querySelector('[data-load-preview]');
+    if(!input)return false;
+    var preview=getApartmentLoadPreview(db,ex,set);
+    if(!preview)return false;
+    var number=parseFiniteNumber(value),weight=number===null?null:Math.max(0,number);
+    if(weight!==preview.weight)apartmentLoadEdits.set(set,{hint:preview.hint,weight:weight,edited:true});
+    if(document.activeElement!==input)input.value=weight==null?'':weight;
+    var label=row.querySelector('.sr-prev-line');
+    if(label&&apartmentLoadEdits.has(set))label.textContent='Edited load';
+    updateLateralDropAction(row,{weight:weight});
+    return true;
+  }
   function setWeight(setId, val) {
     if(!canPersistUserChanges())return;
     var s = getSet(setId); if (!s) return;
     var ex=getExerciseDef(s.exId,db.activeSession);
     if(ex.apartment&&ex.measurementMode==='bodyweight')return;
+    if(editApartmentPreview(s,ex,document.getElementById('sr-'+setId),val))return;
     s.weight=ex.apartment&&val===''?null:Math.max(0,Number(val)||0);if(s.exId==='pullups')s.measurementMode=s.weight>0?'weighted_bodyweight_addition':'bodyweight';s.weightEdited=true;s.draftTouched=true;s.startedAt=s.startedAt||Date.now();invalidatePerformanceCaches(db);dbSave(db);
     // update displayed input without re-render
     var inp = document.querySelector('#sr-' + setId + ' .sri-inp');
@@ -6686,6 +6712,11 @@ var App = (function() {
     var s = getSet(setId); if (!s) return;
     var ex=getExerciseDef(s.exId,db.activeSession);
     if(ex.apartment&&ex.measurementMode==='bodyweight')return;
+    var activeRow=document.getElementById('sr-'+setId),previewInput=activeRow&&activeRow.querySelector('[data-load-preview]');
+    if(previewInput){
+      var nextWeight=Math.max(0,Math.round(((Number(previewInput.value)||0)+delta)*10)/10);
+      if(editApartmentPreview(s,ex,activeRow,nextWeight)){previewInput.value=nextWeight;return;}
+    }
     s.weight = Math.max(0, Math.round(((Number(s.weight)||0) + delta) * 10) / 10);
     if(s.exId==='pullups')s.measurementMode=s.weight>0?'weighted_bodyweight_addition':'bodyweight';
     s.weightEdited=true;s.draftTouched=true;s.startedAt=s.startedAt||Date.now();invalidatePerformanceCaches(db);dbSave(db);
@@ -6790,14 +6821,18 @@ var App = (function() {
     var s = getSet(setId); if (!s||s.skipped||(s.completed&&!withDrop)) return;
     flushVisibleSetDrafts();
     var sess=db.activeSession,exId=s.exId,definition=getExerciseDef(exId,sess);
+    var preview=getApartmentLoadPreview(db,definition,s),row=document.getElementById('sr-'+setId);
+    var previewInput=preview&&row&&row.querySelector('[data-load-preview]');
+    var weight=preview?(previewInput?parseFiniteNumber(previewInput.value):preview.weight):s.weight;
+    var units=preview?preview.hint.units:s.units||'kg';
     var nextDrop=null;
     if(withDrop){
-      var load=nextLateralLoad(s);
-      if(!load||!isLateralDropTail(sess,s))return;
+      var load=nextLateralLoad({weight:weight});
+      if(!load||!isLateralDropTail(sess,s,units))return;
       nextDrop=createSet(exId,s.setNum,'drop',s.side);
       Object.assign(nextDrop,{
         weight:load, optional:true, isAdded:true, dropParentId:s.dropParentId||s.id,
-        slotId:s.slotId, prescriptionSnapshot:s.prescriptionSnapshot, units:s.units||'kg',
+        slotId:s.slotId, prescriptionSnapshot:s.prescriptionSnapshot, units:units,
         equipmentSetup:s.equipmentSetup, loadConvention:s.loadConvention, measurementMode:s.measurementMode
       });
     }
@@ -6807,8 +6842,14 @@ var App = (function() {
       pauseHold(s);
       delete s.holdElapsedMs;
     }else if(!(Number(s.reps)>0)){alert('Enter reps before logging.');return;}
-    else if(definition.apartment&&s.measurementMode!=='bodyweight'&&!(Number(s.weight)>0)){alert('Enter the actual load before logging.');return;}
+    else if(definition.apartment&&s.measurementMode!=='bodyweight'&&!(Number(weight)>0)){alert('Enter the actual load before logging.');return;}
     if(!s.completed){
+      if(preview){
+        var h=preview.hint;
+        s.weight=weight;s.units=units;
+        s.loadSuggestion={kind:h.kind,sourceSessionId:h.row.sessionId,sourceSetId:h.row.setId,sourceExerciseId:h.row.originalExerciseId};
+        if(weight!==h.weight)s.weightEdited=true;
+      }
       try{candidate=evaluateSetAchievement(db,sess,s);}catch(e){console.warn('Optional PR check unavailable:',e.message);}
       s.completed=true;s.draftTouched=true;s.startedAt=s.startedAt||Date.now();s.rir=null;s.timestamp=Date.now();invalidatePerformanceCaches(db);
       try{achievement=recordSetAchievement(db,sess,s,candidate);}catch(e){console.warn('Optional PR record unavailable:',e.message);}
@@ -6821,6 +6862,7 @@ var App = (function() {
       if(achievement&&achievement.eventId)db.prCelebrationEvents=db.prCelebrationEvents.filter(function(e){return e.eventId!==achievement.eventId;});
       alert('Set could not be saved. Check storage; export a backup.');return;
     }
+    apartmentLoadEdits.delete(s);
     if(nextDrop)Timer.skip();else startRestAfterSet(sess,s);
     if(!priorState.completed && s.setType!=='drop'){
       try{refreshExercisePerformance(s.exId,s.slotId);}catch(e){console.warn('Performance display unavailable:',e.message);}
@@ -7018,28 +7060,6 @@ var App = (function() {
     db._pendingLastLoads=db._pendingLastLoads||{};
     db._pendingLastLoads[exId]={records:records.map(function(row){return {setNum:row.setNumber,side:row.side,weight:row.weight,units:row.units};})};
     Engagement.toast('Last load selected for empty sets.');
-  }
-
-  function applyApartmentLoadHints(exId){
-    var sess=db.activeSession;
-    if(!sess||!canPersistUserChanges())return;
-    flushVisibleSetDrafts();
-    if(!canPersistUserChanges())return;
-    var ex=getExerciseDef(exId,sess,db),sets=sess.sets.filter(function(s){return s.exId===exId;});
-    var hints=getApartmentLoadHints(db,ex,sets),changed=[];
-    sets.filter(apartmentLoadCanFill).forEach(function(set){
-      var h=hints.find(function(h){return h.side===normalizeSide(set.side)&&(h.kind==='last'||h.kind==='estimate');});
-      if(!h)return;
-      changed.push([set,Object.assign({},set)]);
-      set.weight=h.weight;set.units=h.units;set.lastLoadApplied=true;
-      set.loadSuggestion={kind:h.kind,sourceSessionId:h.row.sessionId,sourceSetId:h.row.setId,sourceExerciseId:h.row.originalExerciseId};
-    });
-    if(!changed.length)return;
-    if(!dbSave(db)){
-      changed.forEach(function(pair){Object.keys(pair[0]).forEach(function(key){delete pair[0][key];});Object.assign(pair[0],pair[1]);});
-      syncStorageNotice();return;
-    }
-    rerenderExSets(exId);refreshExercisePerformance(exId,changed[0][0].slotId);
   }
 
   function closeAddExercise() {
@@ -7275,9 +7295,10 @@ var App = (function() {
     var ex = getExerciseDef(exId, db.activeSession);
     if (!ex) return;
     var exSets = db.activeSession.sets.filter(function(s){ return s.exId===exId; });
+    var hints=getApartmentLoadHints(db,ex,exSets);
     container.innerHTML = exSets.map(function(s) {
       var prevSet=getPreviousPerformanceSet(db,exId,s);
-      return renderSetRow(s, prevSet, ex);
+      return renderSetRow(s, prevSet, ex, hints);
     }).join('');
   }
 
@@ -7625,7 +7646,6 @@ var App = (function() {
     disableReentryWeek: disableReentryWeek,
     setProgressTab: setProgressTab,
     swapApartmentRowAndRdl: swapApartmentRowAndRdl,
-    applyApartmentLoadHints: applyApartmentLoadHints,
     navWorkoutMonth: navWorkoutMonth,
     filterWorkoutDate: filterWorkoutDate,
     saveWorkoutDate: saveWorkoutDate,
