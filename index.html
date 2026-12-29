@@ -1455,6 +1455,10 @@ body.momentum-theme-5 .es-offscreen::after { animation-play-state:paused!importa
 .set-add-row{flex-wrap:wrap}
 .sri-w.is-fixed-bodyweight{align-items:center;justify-content:center}
 .sri-w.is-fixed-bodyweight .sri-kg{position:static;line-height:1.2}
+.load-reference{margin-top:10px;font-size:13px;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
+.load-reference p{margin:0 0 5px}
+.load-reference strong{color:var(--ink)}
+.load-reference button{margin:3px 0;min-height:38px}
 </style>
 </head>
 <body>
@@ -1479,7 +1483,7 @@ body.momentum-theme-5 .es-offscreen::after { animation-play-state:paused!importa
 <input type="file" id="importFile" accept=".json" style="position:absolute;opacity:0;width:0;height:0">
 <script>
 'use strict';
-const APP_VERSION = '3.12.0';
+const APP_VERSION = '3.12.1';
 const PROGRAM_NAME = 'Apartment Gym Hypertrophy';
 const PROGRAMME_ID = 'adil_apartment_hypertrophy_2026_12';
 const PROGRAMME_DEFINITION_VERSION = '1.0';
@@ -3769,7 +3773,7 @@ function defineApartmentExercise(id,name,target,muscles,cues,options){
 }
 
 defineApartmentExercise('incline_dumbbell_press','Incline Dumbbell Press','Upper chest',{'upper-chest':1,'mid-chest':0.2,triceps:0.5,'front-delts':0.25},
-  ['Set the bench to about 20 to 30 degrees and use the same angle in A and C.','Lower and press smoothly through a comfortable range; avoid excessive rib flare.'],
+  ['Set the bench to about 20 to 30 degrees and use the same angle in both workouts.','Lower and press smoothly through a comfortable range; avoid excessive rib flare.'],
   {loadConvention:'per-hand',effortNote:APARTMENT_COMPOUND_EFFORT,angleRangeDeg:[20,30]});
 defineApartmentExercise('apartment_technogym_chest_press','Technogym Chest Press','Chest',{'mid-chest':1,'upper-chest':0.2,triceps:0.5,'front-delts':0.25},
   ['Adjust the seat so the handles meet you at a comfortable chest height.','Keep the torso supported and avoid rolling your shoulders forward at the finish.'],
@@ -3876,44 +3880,21 @@ ALL_DAY_NUMBERS.forEach(function(n){
   });
 });
 var PROGRAMME_DAY_META={
-  1:{letter:'A',title:'Chest, Shoulders and Quads',subtitle:'Calves and reverse crunches can alternate if time is short.'},
-  2:{letter:'B',title:'Back, Hamstrings and Biceps',subtitle:'If grip limits your RDL, do it before the dumbbell row.'},
-  3:{letter:'C',title:'Second Chest and Back Exposure',subtitle:'You can alternate a complete pushdown round with a curl set.'},
-  4:{letter:'D',title:'Optional Accessories',subtitle:'Add only when recovery, sleep and performance are going well.'}
+  1:{key:'chest_shoulders_quads',title:'Chest, Shoulders and Quads',subtitle:'Calves and reverse crunches can alternate if time is short.'},
+  2:{key:'back_hamstrings_biceps',title:'Back, Hamstrings and Biceps',subtitle:'If grip limits your RDL, do it before the dumbbell row.'},
+  3:{key:'chest_back',title:'Chest and Back',subtitle:'You can alternate a complete pushdown round with a curl set.'},
+  4:{key:'accessories',title:'Accessories',subtitle:'Add only when recovery, sleep and performance are going well.'}
 };
 DAYS={};
 ALL_DAY_NUMBERS.forEach(function(n){
   var meta=PROGRAMME_DAY_META[n];
   DAYS[n]=Object.assign({
-    n:n,exercises:PROGRAMME_SLOTS[n].map(function(s){return s.exerciseId;}),checklist:[],sessionType:'apartment_'+meta.letter,
-    scheduleLabel:'Session '+meta.letter,duration:n===4?40:55,durationLabel:n===4?'35-45 min':'50-60 min'
+    n:n,exercises:PROGRAMME_SLOTS[n].map(function(s){return s.exerciseId;}),checklist:[],sessionType:'apartment_'+meta.key,
+    duration:n===4?40:55,durationLabel:n===4?'35-45 min':'50-60 min'
   },meta);
 });
 function fifthDaySelected(){return false;} // Momentum's existing visit and recovery rules are unchanged.
 function validCompletedNormal(set){return !!(set&&set.completed===true&&!set.skipped&&set.setType==='working'&&(Number(set.reps)>0||Number(set.durationSeconds)>0));}
-
-// A training week is a completed A/B/C cycle, not days since installation.
-function apartmentTrainingState(data,now){
-  var cycles=0,done=new Set(),seen=new Set(),at=toTimestamp(now)||Date.now();
-  function phase(){return cycles<2?'intro':cycles===2?'first_full_core_week':'full';}
-  (data.completedSessions||[]).filter(function(s){
-    return s&&s.finished===true&&s.programVersion===PROGRAM_VERSION&&CORE_DAY_NUMBERS.indexOf(Number(s.dayN))>=0&&getSessionTime(s)<=at;
-  }).sort(function(a,b){return getSessionTime(a)-getSessionTime(b);}).forEach(function(s){
-    if(seen.has(s.id))return;
-    seen.add(s.id);
-    var snapshot=s.programmeSnapshot||{},coverage=Engagement.coverage(s),n=Number(s.dayN);
-    if(snapshot.phase&&snapshot.phase!==phase())return;
-    var expected=PROGRAMME_SLOTS[n].reduce(function(t,slot){return t+(phase()==='intro'?slot.introSets:slot.sets);},0);
-    if(phase()==='full'?!coverage.done:!coverage.complete||coverage.done!==expected)return;
-    done.add(n);
-    if(done.size===CORE_DAY_NUMBERS.length){cycles++;done.clear();}
-  });
-  return {phase:phase(),cycles:cycles,next:CORE_DAY_NUMBERS.find(function(n){return !done.has(n);})||1,optionalAllowed:cycles>=3};
-}
-function phaseSummary(state){
-  return state.phase==='intro'?'Introduction · Training week '+(state.cycles+1)+' of 2':
-    state.phase==='first_full_core_week'?'First full-volume core week':'Full programme';
-}
 
 function dateAddDays(dateKey, days) {
   var parts=String(dateKey).split('-').map(Number), d=new Date(parts[0],parts[1]-1,parts[2],12,0,0,0);
@@ -3928,11 +3909,9 @@ function getFourthSessionChoice(){return 'legs';}
 function getCombinedIntroDose(){return false;}
 function isSaturdayCrunchCovered(){return false;}
 
-function getProgrammeSlots(dayN,availability,workoutLength,dbRef,now,forceManualDay,ignoreReentry,ignoreLegacy,options){
-  var data=dbRef||db,state=options&&options.trainingState||apartmentTrainingState(data,now);
-  if(Number(dayN)===4&&!state.optionalAllowed&&!(options&&options.previewOptional))return [];
+function getProgrammeSlots(dayN){
   return (PROGRAMME_SLOTS[Number(dayN)]||[]).map(function(slot){
-    return Object.assign({},slot,{sets:state.phase==='intro'&&slot.introSets!=null?slot.introSets:slot.sets});
+    return Object.assign({},slot);
   });
 }
 
@@ -4368,8 +4347,7 @@ function newSessionId() { return 'sess_' + Date.now() + '_' + Math.random().toSt
 function newSetId()     { return 'set_'  + Date.now() + '_' + Math.random().toString(36).slice(2,5); }
 
 function createSession(dayN, manualSelection) {
-  var state=apartmentTrainingState(db);
-  var slots=getProgrammeSlots(dayN,null,null,db,undefined,true,true,true,{trainingState:state});
+  var slots=getProgrammeSlots(dayN);
   var order=slots.map(function(slot){return slot.exerciseId;});
   var prescriptions = {};
   slots.forEach(function(slot) {
@@ -4386,14 +4364,14 @@ function createSession(dayN, manualSelection) {
     sessionTimerStoppedAt: null,
     timerStopReason: null,
     programVersion: PROGRAM_VERSION,
-    dayTitle: DAYS[dayN] ? DAYS[dayN].scheduleLabel+': '+DAYS[dayN].title : ('Day '+dayN),
+    dayTitle: sessionLabelForDay(dayN),
     workoutLength: 'focused',
     sessionType:sessionType,
     scheduleSlotId:sessionType,
     scheduleWeekKey:currentWeekKey(),
     manualSelection:!!manualSelection,
     availabilitySnapshot:'manual',
-    programmeSnapshot:{name:PROGRAM_NAME,id:PROGRAMME_ID,definitionVersion:PROGRAMME_DEFINITION_VERSION,version:PROGRAM_VERSION,phase:state.phase,trainingWeek:state.cycles+1,enabledOn:db.settings.programmeEnabledOn||localDateKey(),dayN:dayN,sessionType:sessionType,manualSelection:!!manualSelection,slots:slots.map(function(slot){return Object.assign({},slot);})},
+    programmeSnapshot:{name:PROGRAM_NAME,id:PROGRAMME_ID,definitionVersion:PROGRAMME_DEFINITION_VERSION,version:PROGRAM_VERSION,phase:'full',enabledOn:db.settings.programmeEnabledOn||localDateKey(),dayN:dayN,sessionType:sessionType,manualSelection:!!manualSelection,slots:slots.map(function(slot){return Object.assign({},slot);})},
     sets: [],
     exerciseOrder: order,
     exercisePrescriptions: prescriptions,
@@ -4615,6 +4593,80 @@ function getExactLastPerformance(dbRef,exerciseId) {
   if(!rows.length)return null;
   var latest=rows[0],sameSession=rows.filter(function(row){return row.sessionId===latest.sessionId;}).sort(function(a,b){return a.sequence-b.sequence;});
   return {session:latest.session,records:sameSession};
+}
+
+// References cross variants only as suggestions, never as recorded performance.
+// A null factor shows a related result without guessing a conversion.
+var APARTMENT_LOAD_REFERENCES={
+  incline_dumbbell_press:[[['incline_dumbbell_press_30deg','low_incline_dumbbell_press_15deg','low_incline_dumbbell_press'],0.9,'per-hand']],
+  apartment_technogym_chest_press:[[['flat_converging_chest_press'],0.7]],
+  apartment_technogym_leg_press:[[['leg_press'],0.7]],
+  apartment_single_arm_cable_lateral_raise:[[['cable_lateral_raise'],0.75]],
+  apartment_single_arm_overhead_cable_triceps_extension:[[['overhead_cable_triceps_extension'],0.75], [['overhead_cable_triceps_extension'],null,null,true]],
+  supported_single_leg_dumbbell_calf_raise:[[['standing_calf_raise'],null,null,true]],
+  apartment_technogym_lat_pulldown:[[['neutral_grip_lat_pulldown'],0.7]],
+  chest_supported_dumbbell_row:[[['chest_supported_mid_back_row','chest_supported_high_row','chest_supported_row'],null]],
+  apartment_technogym_seated_leg_curl:[[['seated_leg_curl'],0.7],[['leg_curl'],null]],
+  incline_dumbbell_curl:[[['dumbbell_curl','dumbbell_hammer_curl'],0.8,'per-hand'],[['one_arm_dumbbell_preacher_curl'],null,'per-hand',true]],
+  chest_supported_dumbbell_rear_delt_fly:[[['reverse_pec_deck','cable_rear_delt_fly'],null]],
+  apartment_technogym_leg_extension:[[['leg_extension'],0.7]],
+  bilateral_dumbbell_lateral_raise:[[['cable_lateral_raise','machine_lateral_raise'],null,null,true]],
+  apartment_single_arm_cable_triceps_pushdown:[[['rope_triceps_pushdown','underhand_cable_triceps_extension'],null,null,true]],
+  dumbbell_curl:[[['incline_dumbbell_curl','dumbbell_hammer_curl'],0.85,'per-hand'],[['one_arm_dumbbell_preacher_curl'],null,'per-hand',true]],
+  apartment_standing_cable_chest_fly:[[['mid_height_cable_fly','low_to_high_cable_fly'],null]],
+  seated_single_dumbbell_overhead_triceps_extension:[[['overhead_cable_triceps_extension'],null,null,true]]
+};
+function apartmentLoadCanFill(set){
+  return set.setType==='working'&&!set.completed&&!set.skipped&&!set.weightEdited&&!(Number(set.weight)>0);
+}
+function getApartmentLoadHints(data,ex,sets){
+  if(!ex.apartment||ex.measurementMode==='bodyweight')return [];
+  var rowsById=Object.create(null);
+  function history(id){
+    if(!rowsById[id])rowsById[id]=getNormalizedExerciseHistory(data,id,false).filter(function(row){
+      return row.type==='working'&&row.measurementMode==='repetition'&&row.weight>0&&(row.units==='kg'||row.units==='lb');
+    });
+    return rowsById[id];
+  }
+  function latest(rows){return rows.sort(function(a,b){return b.sessionTime-a.sessionTime||a.sequence-b.sequence;})[0];}
+  return Array.from(new Set(sets.filter(apartmentLoadCanFill).map(function(s){return normalizeSide(s.side);}))).map(function(side){
+    var exact=history(ex.id).find(function(row){
+      return row.side===side&&(row.equipmentSetup||null)===(ex.equipmentSetup||null)&&(row.loadConvention||null)===(ex.loadConvention||null);
+    });
+    if(exact)return {side:side,kind:'last',row:exact,weight:exact.weight,units:exact.units};
+    var refs=APARTMENT_LOAD_REFERENCES[ex.id]||[];
+    for(var i=0;i<refs.length;i++){
+      var rule=refs[i];
+      var row=latest(rule[0].flatMap(history).filter(function(r){
+        return (rule[3]||r.side===side)&&(!rule[2]||r.loadConvention===rule[2]);
+      }));
+      if(!row)continue;
+      var kg=row.weight*(row.units==='lb'?0.45359237:1);
+      var weight=rule[1]===null?null:Math.floor(kg*rule[1]*2)/2;
+      return {side:side,kind:weight>0?'estimate':'reference',row:row,weight:weight,units:'kg'};
+    }
+    return {side:side,kind:'none'};
+  });
+}
+function renderApartmentLoadHints(data,ex,sets){
+  var hints=getApartmentLoadHints(data,ex,sets);
+  if(!hints.length)return '';
+  var none=hints.every(function(h){return h.kind==='none';});
+  if(none)return '<div class="load-reference">No comparable load saved. Try a light warm-up and build to a controlled working weight.</div>';
+  var canApply=hints.some(function(h){return h.kind==='last'||h.kind==='estimate';});
+  var estimated=hints.some(function(h){return h.kind==='estimate';});
+  return '<div class="load-reference">'+hints.map(function(h){
+    var prefix=h.side?h.side+': ':'';
+    if(h.kind==='none')return '<p>'+prefix+'No comparable load saved.</p>';
+    var source=getExerciseDef(h.row.originalExerciseId,h.row.session,data).name;
+    var reference=source+' · '+formatPerformanceLine(h.row);
+    if(h.kind==='reference')return '<p><strong>'+prefix+'Previous setup:</strong> '+esc(reference)+'. No direct load match.</p>';
+    var label=h.kind==='estimate'?'Starting estimate':'Last load';
+    return '<p><strong>'+prefix+label+': '+h.weight+' '+esc(h.units)+(ex.loadConvention==='per-hand'?' per hand':'')+'</strong>'+
+      (h.kind==='estimate'?'<br>Based on '+esc(reference):'')+'</p>';
+  }).join('')+(estimated?'<p>Warm up lighter first. Different equipment can feel heavier at the same number.</p>':'')+
+    (canApply?'<button type="button" class="btn-ghost btn-sm" data-exercise="'+esc(ex.id)+'" onclick="App.applyApartmentLoadHints(this.dataset.exercise)">'+
+      (estimated?'Use suggested loads':'Use last load')+'</button>':'')+'</div>';
 }
 function getPreviousPerformanceSet(dbRef,exerciseId,set) {
   if(set.setType==='drop')return null;
@@ -5227,6 +5279,8 @@ function refreshExercisePerformance(exId,slotId) {
   if (!db || !db.activeSession) return;
   var performance = document.getElementById('performance-'+exId);
   if (performance) performance.innerHTML = renderCompactExerciseRecords(db,exId,slotId);
+  var reference=document.getElementById('load-reference-'+exId);
+  if(reference)reference.innerHTML=renderApartmentLoadHints(db,getExerciseDef(exId,db.activeSession,db),db.activeSession.sets.filter(function(s){return s.exId===exId;}));
 }
 
 // ---- next day in rotation ----
@@ -5286,10 +5340,10 @@ function getLastCompletedTimeForDay(dbRef, dayN) {
   }, 0);
 }
 
-function sessionLabelForDay(n){return DAYS[n]?DAYS[n].scheduleLabel+': '+DAYS[n].title:'Workout';}
+function sessionLabelForDay(n){return DAYS[n]?DAYS[n].title:'Workout';}
 function getSessionLabel(sess){
   if(!sess)return 'Workout';
-  if(sess.dayTitle)return sess.dayTitle;
+  if(sess.dayTitle)return sess.programVersion===PROGRAM_VERSION?sess.dayTitle.replace(/^Session [ABCD]: /,''):sess.dayTitle;
   if(sess.programVersion===WEDDING_PROGRAM_VERSION)return WEDDING_TITLES[sess.dayN]||'Workout';
   if(sess.programVersion===PRIOR_ACTIVE_VERSION)return ({1:'Chest + Side Delts',2:'Back + Rear Delts',3:'Shoulders + Arms',4:'Chest + Back',5:'Legs'})[sess.dayN]||'Workout';
   if(sess.programVersion===PROGRAM_VERSION)return sessionLabelForDay(sess.dayN);
@@ -5298,8 +5352,14 @@ function getSessionLabel(sess){
 function getBestWorkoutRecommendation(data,now){
   data=data||db;
   if(data.activeSession&&!data.activeSession.finished)return {dayN:data.activeSession.dayN,reason:'Resume your saved workout.',active:true};
-  var state=apartmentTrainingState(data,now);
-  return {dayN:state.next,reason:phaseSummary(state)+' · Next in the A, B, C rotation.'};
+  var today=localDateKey(toTimestamp(now)||Date.now()),last={};
+  (data.completedSessions||[]).forEach(function(s){
+    if(s.programVersion!==PROGRAM_VERSION||s.finished!==true||!(s.sets||[]).some(validCompletedNormal))return;
+    var date=savedWorkoutDate(s);
+    if(date&&date<=today&&date>(last[s.dayN]||''))last[s.dayN]=date;
+  });
+  var next=CORE_DAY_NUMBERS.slice().sort(function(a,b){return (last[a]||'').localeCompare(last[b]||'');})[0];
+  return {dayN:next,reason:last[next]?'It has been longest since you logged this workout.':'Suggested workout. You can start any session.'};
 }
 
 
@@ -5512,8 +5572,7 @@ function renderToday(data){
   var head='<header class="today-head"><p class="today-date">'+esc(longDateLabel())+'</p></header>';
   var momentum='';try{momentum=renderMomentumCard(data);}catch(e){console.warn('Momentum unavailable:',e.message);}
   function others(){
-    var ids=apartmentTrainingState(data).optionalAllowed?ALL_DAY_NUMBERS:CORE_DAY_NUMBERS;
-    return '<details class="plan-other"><summary>Choose a different workout'+icon('chevronDown')+'</summary><div class="plan-other-list">'+ids.map(function(n){
+    return '<details class="plan-other" open><summary>Choose a different workout'+icon('chevronDown')+'</summary><div class="plan-other-list">'+ALL_DAY_NUMBERS.map(function(n){
       return '<article class="today-choice"><div><strong>'+esc(sessionLabelForDay(n))+(n===4?'<span class="tag-optional">Optional</span>':'')+'</strong><span>'+esc(durationRange(DAYS[n].durationLabel))+' min</span></div><button class="btn-ghost btn-sm" onclick="App.startWorkout('+n+',true)">Start</button></article>';
     }).join('')+'</div></details>';
   }
@@ -5526,7 +5585,7 @@ function renderToday(data){
   }else if(rec.rest){
     plan='<section class="plan" aria-labelledby="plan-title"><h2 class="section-label">Recovery day</h2><h1 class="plan-title" id="plan-title">Recovery counts too</h1><p class="plan-reason">'+esc(rec.reason)+'</p><button class="btn-primary btn-xl" onclick="Cardio.open()">Open cardio</button>'+others()+'</section>';
   }else{
-    plan='<section class="plan" aria-labelledby="plan-title"><h2 class="section-label">Today’s workout · '+esc(day.scheduleLabel)+'</h2><h1 class="plan-title" id="plan-title">'+esc(day.title)+'</h1>'+
+    plan='<section class="plan" aria-labelledby="plan-title"><h2 class="section-label">Today’s workout</h2><h1 class="plan-title" id="plan-title">'+esc(day.title)+'</h1>'+
       '<p class="plan-reason">'+esc(rec.reason)+'</p><button class="btn-primary btn-xl btn-workout-launch" onclick="App.startWorkout('+rec.dayN+',false)">Start workout</button>'+others()+'</section>';
   }
   var links='<nav class="link-rows" aria-label="More training">'+
@@ -5735,6 +5794,7 @@ function renderExCard(exId, sess, db, exState) {
         (ex.apartment&&ex.loadConvention?'<span class="xb">'+(ex.loadConvention==='per-hand'?'Load per hand':'One dumbbell')+'</span>':'')+
       '</div>' +
       '<div id="performance-'+exId+'">'+performanceBox+'</div>' +
+      '<div id="load-reference-'+exId+'">'+renderApartmentLoadHints(db,ex,exSets)+'</div>' +
     '</div>' +
     '<div class="set-rows" id="sets-'+exId+'">'+setRows+'</div>' +
     '<div class="set-add-row">' +
@@ -5825,7 +5885,7 @@ function renderSetRow(s, prevSet, ex) {
   }
   var w = s.weight !== undefined && s.weight !== null ? s.weight : s.suggestedWeight || 0;
   var r = s.reps !== undefined && s.reps !== null ? s.reps : s.suggestedReps !== undefined && s.suggestedReps !== null ? s.suggestedReps : ex.rMin;
-  var prevLine = isDrop ? 'Optional' : prevSet ? ('Last: '+formatPerformanceLine(prevSet)) : 'First time';
+  var prevLine = isDrop ? 'Optional' : s.loadSuggestion&&s.loadSuggestion.kind==='estimate'&&!s.weightEdited?'Starting estimate':prevSet ? ('Last: '+formatPerformanceLine(prevSet)) : 'First time';
   if((isDrop||ex.apartment) && !r)r='';
   var bodyweight=s.measurementMode==='bodyweight';
   var fixedBodyweight=ex.apartment&&bodyweight;
@@ -5997,9 +6057,8 @@ function renderVolume(db) {
   var scale=Math.ceil(Math.max.apply(null,[4].concat(Object.values(thisVol),Object.values(prevVol)))/4)*4;
   var isThisWeek = weekOffset === 0;
   var isLastWeek = weekOffset === -1;
-  var phase=apartmentTrainingState(db);
-  var programmeVolumeRows=(phase.optionalAllowed?ALL_DAY_NUMBERS:CORE_DAY_NUMBERS).map(function(dayN){
-    var slots=getProgrammeSlots(dayN,null,null,db,undefined,false,false,false,{trainingState:phase});
+  var programmeVolumeRows=ALL_DAY_NUMBERS.map(function(dayN){
+    var slots=getProgrammeSlots(dayN);
     return '<div class="volume-program-row"><strong>'+esc(sessionLabelForDay(dayN))+'</strong><span>'+esc(slotDirectSummary(slots))+'</span></div>';
   }).join('');
 
@@ -6009,7 +6068,7 @@ function renderVolume(db) {
     var mdef = MUSCLES[mId];
     var done  = round1(thisVol[mId] || 0);
     var prev  = round1(prevVol[mId] || 0);
-    var adaptiveTarget = isThisWeek ? getRecommendationTarget(db, mId, phase) : {min:mdef.min,max:mdef.max};
+    var adaptiveTarget = isThisWeek ? getRecommendationTarget(db, mId) : {min:mdef.min,max:mdef.max};
     var tMin  = adaptiveTarget.min, tMax = adaptiveTarget.max;
     var direct=round1(directVol[mId]||0),indirect=round1(Math.max(0,done-direct));
     var status, statusCls;
@@ -6261,16 +6320,14 @@ function slotDirectSummary(slots){
   return Object.keys(counts).map(function(id){return (MUSCLES[id]?MUSCLES[id].label:id)+' '+counts[id];}).join(' · ');
 }
 function renderProgram(){
-  var phase=apartmentTrainingState(db);
-  var intro='<h1 class="screen-title">'+PROGRAM_NAME+'</h1><p class="screen-sub">A, B, C in order · D is optional. '+esc(phaseSummary(phase))+'.</p>';
+  var intro='<h1 class="screen-title">'+PROGRAM_NAME+'</h1>';
   var tools='<div class="prog-guide"><button class="btn-ghost" onclick="Engagement.openSchedule()">Training guide</button><button class="btn-ghost" onclick="Engagement.openVault()">Momentum colours</button></div>';
   var cards=ALL_DAY_NUMBERS.map(function(n){
-    var day=DAYS[n],slots=getProgrammeSlots(n,null,null,db,undefined,false,false,false,{trainingState:phase,previewOptional:true});
-    var count=slots.reduce(function(t,s){return t+s.sets;},0),locked=n===4&&!phase.optionalAllowed;
-    var note=locked?'<p class="fifth-note">Available after two introductory A–C cycles and one full-volume A–C cycle.</p>':'';
-    return '<article class="prog-card"><p class="prog-kind'+(n===4?' is-optional':'')+'">'+esc(day.scheduleLabel)+(n===4?' · Optional':' · Core')+'</p><h2 class="prog-name">'+esc(day.title)+'</h2>'+(day.subtitle?'<p class="prog-desc">'+esc(day.subtitle)+'</p>':'')+
-      '<div class="plan-stats"><div><b>'+slots.length+'</b><span>exercises</span></div><div><b>'+count+'</b><span>sets</span></div><div><b>'+esc(durationRange(day.durationLabel))+'</b><span>minutes</span></div></div>'+note+
-      (locked?'':'<div class="prog-row"><button class="btn-primary btn-sm btn-workout-launch" onclick="App.startWorkout('+n+',true)">Start</button></div>')+
+    var day=DAYS[n],slots=getProgrammeSlots(n);
+    var count=slots.reduce(function(t,s){return t+s.sets;},0);
+    return '<article class="prog-card"><p class="prog-kind'+(n===4?' is-optional':'')+'">'+(n===4?'Optional session':'Core session')+'</p><h2 class="prog-name">'+esc(day.title)+'</h2>'+(day.subtitle?'<p class="prog-desc">'+esc(day.subtitle)+'</p>':'')+
+      '<div class="plan-stats"><div><b>'+slots.length+'</b><span>exercises</span></div><div><b>'+count+'</b><span>sets</span></div><div><b>'+esc(durationRange(day.durationLabel))+'</b><span>minutes</span></div></div>'+
+      '<div class="prog-row"><button class="btn-primary btn-sm btn-workout-launch" onclick="App.startWorkout('+n+',true)">Start</button></div>'+
       '<p class="prog-desc">'+esc(slotDirectSummary(slots))+'</p>'+
       '<details class="prog-list"><summary>Exercises and tips'+icon('chevronDown')+'</summary>'+renderPlanList(slots)+'</details></article>';
   }).join('');
@@ -6519,13 +6576,11 @@ var App = (function() {
   }
   function chooseWorkout(){
     if(db.activeSession)flushVisibleSetDrafts();
-    var ids=apartmentTrainingState(db).optionalAllowed?ALL_DAY_NUMBERS:CORE_DAY_NUMBERS;
-    var rows=ids.map(function(n){return '<article class="today-choice"><div><strong>'+esc(sessionLabelForDay(n))+'</strong><span>'+esc(DAYS[n].durationLabel)+'</span></div><button class="btn-ghost btn-sm" onclick="App.startWorkout('+n+',true)">Choose</button></article>';}).join('');
+    var rows=ALL_DAY_NUMBERS.map(function(n){return '<article class="today-choice"><div><strong>'+esc(sessionLabelForDay(n))+'</strong><span>'+esc(DAYS[n].durationLabel)+'</span></div><button class="btn-ghost btn-sm" onclick="App.startWorkout('+n+',true)">Choose</button></article>';}).join('');
     switchPanel('Choose a workout',rows+(db.activeSession?'<button class="switch-discard-only" onclick="App.discardSession()">Discard current workout</button>':''));
   }
   function commitWorkoutStart(dayN,manualSelection){
     if(!canPersistUserChanges()||!DAYS[dayN])return;
-    if(dayN===4&&!apartmentTrainingState(db).optionalAllowed)return;
     var oldActive=db.activeSession,oldOverride=db._nextDayOverride;
     var sess=createSession(Number(dayN),!!manualSelection||!!db._nextDayOverride);sess.sets=initWorkoutSets(dayN,db,sess);sess.exNotes={};
     try{Engagement.prepareChallenge(db,sess);}catch(e){console.warn('Optional workout challenge unavailable:',e.message);}
@@ -6535,7 +6590,6 @@ var App = (function() {
   }
   function startWorkout(dayN,manualSelection){
     dayN=Number(dayN);if(!DAYS[dayN]||!canPersistUserChanges())return;
-    if(dayN===4&&!apartmentTrainingState(db).optionalAllowed){Engagement.toast('Finish the introductory cycles and your first full core cycle before adding Session D.');return;}
     if(db.activeSession&&!db.activeSession.finished){
       flushVisibleSetDrafts();var current=db.activeSession;var count=(current.sets||[]).filter(validCompletedNormal).length;
       pendingWorkoutSwitch={dayN:dayN,manual:!!manualSelection,sessionId:current.id};
@@ -6964,6 +7018,28 @@ var App = (function() {
     db._pendingLastLoads=db._pendingLastLoads||{};
     db._pendingLastLoads[exId]={records:records.map(function(row){return {setNum:row.setNumber,side:row.side,weight:row.weight,units:row.units};})};
     Engagement.toast('Last load selected for empty sets.');
+  }
+
+  function applyApartmentLoadHints(exId){
+    var sess=db.activeSession;
+    if(!sess||!canPersistUserChanges())return;
+    flushVisibleSetDrafts();
+    if(!canPersistUserChanges())return;
+    var ex=getExerciseDef(exId,sess,db),sets=sess.sets.filter(function(s){return s.exId===exId;});
+    var hints=getApartmentLoadHints(db,ex,sets),changed=[];
+    sets.filter(apartmentLoadCanFill).forEach(function(set){
+      var h=hints.find(function(h){return h.side===normalizeSide(set.side)&&(h.kind==='last'||h.kind==='estimate');});
+      if(!h)return;
+      changed.push([set,Object.assign({},set)]);
+      set.weight=h.weight;set.units=h.units;set.lastLoadApplied=true;
+      set.loadSuggestion={kind:h.kind,sourceSessionId:h.row.sessionId,sourceSetId:h.row.setId,sourceExerciseId:h.row.originalExerciseId};
+    });
+    if(!changed.length)return;
+    if(!dbSave(db)){
+      changed.forEach(function(pair){Object.keys(pair[0]).forEach(function(key){delete pair[0][key];});Object.assign(pair[0],pair[1]);});
+      syncStorageNotice();return;
+    }
+    rerenderExSets(exId);refreshExercisePerformance(exId,changed[0][0].slotId);
   }
 
   function closeAddExercise() {
@@ -7549,6 +7625,7 @@ var App = (function() {
     disableReentryWeek: disableReentryWeek,
     setProgressTab: setProgressTab,
     swapApartmentRowAndRdl: swapApartmentRowAndRdl,
+    applyApartmentLoadHints: applyApartmentLoadHints,
     navWorkoutMonth: navWorkoutMonth,
     filterWorkoutDate: filterWorkoutDate,
     saveWorkoutDate: saveWorkoutDate,
@@ -7744,14 +7821,14 @@ function saveWeeklyAvailability(data,value,now){data.settings.weeklyPlanAvailabi
 function saveWeeklyWorkoutLength(data,value,now){data.settings.weeklyWorkoutLength=data.settings.weeklyWorkoutLength||{};data.settings.weeklyWorkoutLength[currentWeekKey(now)]=value;dbSave(data);}
 function saveFourthSessionChoice(data,value,now){data.settings.fourthSessionByWeek=data.settings.fourthSessionByWeek||{};data.settings.fourthSessionByWeek[currentWeekKey(now)]=value;dbSave(data);}
 function getAvailabilityDays(v,data,now){return CORE_DAY_NUMBERS.slice();}
-function getSessionDayTitle(session){return session.dayTitle||getSessionLabel(session);}
+function getSessionDayTitle(session){return getSessionLabel(session);}
 function getCurrentWeekCompletedDays(data,now){var ws=weekStart(now||Date.now()),we=weekEnd(ws),out={};(data.completedSessions||[]).forEach(function(sess){var at=toTimestamp(sess.startTime);if(sess.programVersion===PROGRAM_VERSION&&sess.finished===true&&at>=ws&&at<=we&&(sess.sets||[]).some(validCompletedNormal))out[sess.dayN]=true;});return out;}
-function getRecommendationTarget(data,id,state){
+function getRecommendationTarget(data,id){
   var saved=data.settings&&data.settings.volumeTargets&&data.settings.volumeTargets[id];
   if(saved&&isFinite(Number(saved.min))&&isFinite(Number(saved.max)))return {min:Number(saved.min),max:Number(saved.max)};
-  var phase=state||apartmentTrainingState(data),direct=0,total=0;
+  var direct=0,total=0;
   CORE_DAY_NUMBERS.forEach(function(n){
-    getProgrammeSlots(n,null,null,data,undefined,false,false,false,{trainingState:phase}).forEach(function(slot){
+    getProgrammeSlots(n).forEach(function(slot){
       var contribution=Number(EX[slot.exerciseId].muscles[id]||0);
       total+=contribution*slot.sets;if(contribution>=1)direct+=slot.sets;
     });
@@ -8159,14 +8236,14 @@ var Engagement = (function () {
     });
   }
   function scheduleTable(data,now) {
-    return '<table class="eng-week-table"><caption>Flexible training order</caption><thead><tr><th>Session</th><th>Workout</th><th>Cardio guidance</th></tr></thead><tbody>'+scheduleRows(data,now).map(function(row,i) {
-      return '<tr><td>'+DAYS[row.id].letter+(row.optional?' (optional)':'')+'</td><td>'+esc(row.title)+'</td><td>'+esc(row.cardio)+'</td></tr>';
+    return '<table class="eng-week-table"><thead><tr><th>Workout</th><th>Cardio guidance</th></tr></thead><tbody>'+scheduleRows(data,now).map(function(row) {
+      return '<tr><td>'+esc(row.title)+(row.optional?' (optional)':'')+'</td><td>'+esc(row.cardio)+'</td></tr>';
     }).join('')+'</tbody></table>';
   }
   function scheduleContent(data) {
-    return scheduleTable(data)+'<p class="eng-footnote">Start with two A–C cycles at two sets per exercise (42 working sets each). Complete one full core cycle (52 sets) before adding optional D (13 sets). Example: Mon/Wed/Fri for A/B/C, or Mon/Tue/Thu/Sat with D. Move days as needed.</p>'+
+    return scheduleTable(data)+'<p class="eng-footnote">Pick any workout. Two sets per exercise is an option when easing into the new gym. The accessories workout is optional.</p>'+
       '<p class="eng-footnote">Work gradually towards about 150 minutes of moderate activity a week. Cardio after lifting and brisk walks both count towards that activity target. Keep cardio conversational; HIIT is optional.</p>'+
-      '<p class="eng-footnote">Full core: chest 9, back 10, side delts 6, rear delts 3, biceps 5, triceps 4, quads 5, hamstrings 6, calves 2, abs 2. D adds chest 2, side delts 3, rear delts 2, triceps 2, calves 2 and abs 2.</p>';
+      '<p class="eng-footnote">Full core: chest 9, back 10, side delts 6, rear delts 3, biceps 5, triceps 4, quads 5, hamstrings 6, calves 2, abs 2. Accessories adds chest 2, side delts 3, rear delts 2, triceps 2, calves 2 and abs 2.</p>';
   }
 
   function inlineSchedule(){return '<details class="eng-week-inline"><summary>Your training guide</summary>'+scheduleContent(db)+'</details>';}
@@ -8178,7 +8255,7 @@ var Engagement = (function () {
     layer.dataset.oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';document.body.appendChild(layer);layer.querySelector('.eng-close').focus();
   }
   function closeSheet(){var el=document.getElementById('eng-sheet-layer');if(el){document.body.style.overflow=el.dataset.oldOverflow||'';el.remove();if(sheetFocus&&sheetFocus.isConnected)sheetFocus.focus();}lastSheet=null;}
-  function openSchedule(){openSheet('Your training guide','A, B, C in order. D is optional.',scheduleContent(db),'schedule');}
+  function openSchedule(){openSheet('Your training guide','Choose any workout.',scheduleContent(db),'schedule');}
   function vaultContent(){
     var s=momentum(db),stage=s.stage;
     var stages=[['Obsidian Platinum','One gym visit starts a run with platinum accents.'],['Ignited','Two visits in a run turn the app cyan.'],['Locked In','Three visits in a run turn it violet.'],['Charged','Four visits in a run turn it magenta.'],['Elysium Mode','Last week won with four or more visits, and four still in reach this week.']];

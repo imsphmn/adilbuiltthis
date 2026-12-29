@@ -27,7 +27,14 @@ const root=path.resolve(__dirname,'..');
       const active=make(2);
       Object.assign(active.sets[0],{weight:5,reps:8,draftTouched:true});
       history.prs=[{exId:'leg_press',msg:'Fixture PR'}];
-      db.completedSessions=[history];db.activeSession=active;
+      const chest=make(1);
+      chest.finished=true;chest.startTime=history.startTime-86400000;chest.endTime=chest.startTime+45*60000;
+      const press=chest.sets.find(s=>s.exId==='incline_dumbbell_press_30deg');
+      Object.assign(press,{weight:26,reps:10,completed:true,timestamp:chest.endTime});
+      chest.sets.filter(s=>s.exId==='cable_lateral_raise'&&s.setNum===1).forEach(s=>{
+        Object.assign(s,{weight:s.side==='L'?15:20,reps:14,completed:true,timestamp:chest.endTime});
+      });
+      db.completedSessions=[history,chest];db.activeSession=active;
       db.homeRoutineLogs=[{date:'2027-01-24',items:{breathing_9090:true}}];
       dbSave(db);
       return JSON.parse(JSON.stringify({history,active,home:db.homeRoutineLogs}));
@@ -38,9 +45,12 @@ const root=path.resolve(__dirname,'..');
     assert(await page.locator('#exc-pullups').isVisible());
     await page.evaluate(()=>App.discardSession());
     assert.deepEqual(await page.evaluate(()=>ALL_DAY_NUMBERS.map(n=>PROGRAMME_SLOTS[n].map(s=>[s.slotId,s.exerciseId,s.sets,s.introSets,s.min,s.max,s.restMin,s.restMax,s.rest,s.unilateral]))),expected);
-    assert.deepEqual(await page.evaluate(()=>ALL_DAY_NUMBERS.map(n=>getProgrammedRounds(n,null,null,db))),[14,12,16,0]);
+    assert.deepEqual(await page.evaluate(()=>ALL_DAY_NUMBERS.map(n=>getProgrammedRounds(n,null,null,db))),[18,16,18,13]);
+    assert.equal(await page.locator('.plan-other[open] .today-choice').count(),4);
+    assert.doesNotMatch(await page.locator('.plan-other-list').textContent(),/Session [ABCD]:/);
     await page.evaluate(()=>{App.startWorkout(4,true);});
-    assert.equal(await page.evaluate(()=>db.activeSession),null);
+    assert.equal(await page.evaluate(()=>db.activeSession.dayN),4);
+    await page.evaluate(()=>App.discardSession());
     await page.evaluate(()=>App.startWorkout(1,true));
     const row=(id,n,side=null)=>page.evaluate(([id,n,side])=>db.activeSession.sets.find(s=>s.exId===id&&s.setNum===n&&s.side===side),[id,n,side]);
     const log=(r,w,reps)=>page.evaluate(([id,weight,reps])=>{if(weight!==null)App.setWeight(id,weight);App.setReps(id,reps);App.completeSet(id);},[r.id,w,reps]);
@@ -51,6 +61,14 @@ const root=path.resolve(__dirname,'..');
     await log(kg,null,12);
     assert.match(dialogs.at(-1),/actual load/);
     assert.equal((await row(leg,1)).completed,false);
+    await page.evaluate(id=>App.expandExCard(id),leg);
+    assert.match(await page.locator('#load-reference-'+leg).innerText(),/Starting estimate: 76 kg[\s\S]*240 lb/);
+    await page.locator('#load-reference-'+leg).getByRole('button',{name:'Use suggested loads'}).click();
+    assert.equal((await row(leg,1)).weight,76);
+    assert.equal((await row(leg,1)).completed,false);
+    assert.equal((await row(leg,2)).reps,0);
+    assert(await page.evaluate(id=>getExercisePR(db,id)===null,leg));
+    assert.equal(await page.evaluate(()=>getExercisePR(db,'leg_press').best.units),'lb');
     await log(l,10,14);
     assert.deepEqual(await page.evaluate(()=>[getWorkoutProgress(db.activeSession).done,Timer.state().label]),[0,'SWITCH SIDE']);
     await log(r,12.5,13);
@@ -63,7 +81,13 @@ const root=path.resolve(__dirname,'..');
       App.addWarmupSet('incline_dumbbell_press');
       App.addWarmupSet('incline_dumbbell_press');
     });
-    assert.equal(await page.evaluate(()=>getWorkoutProgress(db.activeSession).expected),14);
+    await page.evaluate(id=>App.expandExCard(id),lat);
+    assert.match(await page.locator('#load-reference-'+lat).innerText(),/L: Starting estimate: 11 kg[\s\S]*R: Starting estimate: 15 kg/);
+    await page.locator('#load-reference-'+lat).getByRole('button',{name:'Use suggested loads'}).click();
+    assert.deepEqual(await row(lat,1,'L').then(x=>[x.weight,x.completed]),[11,false]);
+    assert.deepEqual(await row(lat,1,'R').then(x=>[x.weight,x.completed]),[15,false]);
+    assert.equal((await row(lat,2,'R')).weight,12.5);
+    assert.equal(await page.evaluate(()=>getWorkoutProgress(db.activeSession).expected),18);
     await page.evaluate(()=>App.applySubstitution('apartment_single_arm_overhead_cable_triceps_extension','seated_single_dumbbell_overhead_triceps_extension'));
     assert.deepEqual(await page.evaluate(()=>db.activeSession.sets.filter(s=>s.slotId==='A5').map(s=>[s.exId,s.side,s.prescriptionSnapshot.min,s.prescriptionSnapshot.max])),[
       ['seated_single_dumbbell_overhead_triceps_extension',null,10,15],['seated_single_dumbbell_overhead_triceps_extension',null,10,15]
@@ -75,9 +99,7 @@ const root=path.resolve(__dirname,'..');
     await page.reload();
     assert.equal(await page.evaluate(()=>db.activeSession.exerciseOrder[1]),'dumbbell_romanian_deadlift');
     await page.evaluate(()=>App.discardSession());
-    const phaseResults=await page.evaluate(()=>{
-      const state=()=>apartmentTrainingState(db);
-      const totals=()=>ALL_DAY_NUMBERS.map(n=>getProgrammedRounds(n,null,null,db));
+    const progressionResults=await page.evaluate(()=>{
       const finish=(n,day,sub=false)=>{
         const s=createSession(n,false);s.sets=initWorkoutSets(n,db,s);s.exNotes={};
         if(sub){
@@ -90,30 +112,31 @@ const root=path.resolve(__dirname,'..');
         db.completedSessions.push(s);
         return s;
       };
-      const phases=[[state().phase,totals()]],recommendations=[];
-      const workoutDates=['2027-01-04','2027-01-06','2027-01-09','2027-01-11','2027-01-13','2027-01-15','2027-01-18','2027-01-20','2027-01-23'];
-      for(let i=0;i<workoutDates.length;i++){
-        finish(i%3+1,workoutDates[i],i===0);
-        recommendations.push(getBestWorkoutRecommendation(db).dayN);
-        if(i%3===2)phases.push([state().phase,totals()]);
-      }
+      finish(3,'2027-01-18');
+      finish(2,'2027-01-20');
+      const recommendation=getBestWorkoutRecommendation(db).dayN;
+      const currentPress=finish(1,'2027-01-23');
+      const next=createSession(3,false);
+      const carried=initWorkoutSets(3,db,next).find(s=>s.slotId==='C1');
       // Two introductory sets must not trigger an increase on a three-set prescription.
-      const sample=db.completedSessions.find(s=>s.programmeSnapshot?.phase==='intro'&&s.dayN===1);
+      const sample=JSON.parse(JSON.stringify(currentPress));
+      sample.sets=sample.sets.filter(s=>s.slotId==='A1'&&s.setNum<=2);
+      sample.sets.forEach(s=>{s.prescriptionSnapshot.sets=2;});
       const dbWithOnlyIntro=Object.assign({},db,{completedSessions:[sample]});
       const noFalseIncrease=!getProgressionAdvice(dbWithOnlyIntro,'incline_dumbbell_press',PROGRAMME_SLOTS[1][0]);
       const latSlot=PROGRAMME_SLOTS[1][3],advice=getProgressionAdvice(db,'apartment_single_arm_cable_lateral_raise',latSlot);
       const roundTrip=JSON.stringify(importBackup(exportBackup(db),dbDefault()).completedSessions)===JSON.stringify(db.completedSessions);
       const current=Engagement.programmeWeeks(db,Date.parse('2027-01-23T15:00:00Z')).current;
       dbSave(db);App.closeWorkout();App.showScreen('program');
-      return {phases,recommendations,noFalseIncrease,advice,roundTrip,weekComplete:current.complete,weekCount:current.count};
+      return {recommendation,carried:[carried.weight,carried.reps,carried.completed],noFalseIncrease,advice,roundTrip,weekComplete:current.complete,weekCount:current.count};
     });
-    assert.deepEqual(phaseResults.phases,[['intro',[14,12,16,0]],['intro',[14,12,16,0]],['first_full_core_week',[18,16,18,0]],['full',[18,16,18,13]]]);
-    assert.deepEqual(phaseResults.recommendations,[2,3,1,2,3,1,2,3,1]);
-    assert(phaseResults.noFalseIncrease);
-    assert.match(phaseResults.advice,/smallest available load increase/);
-    assert(phaseResults.roundTrip);
-    assert.equal(phaseResults.weekComplete,true);
-    assert.equal(phaseResults.weekCount,3);
+    assert.equal(progressionResults.recommendation,1);
+    assert.deepEqual(progressionResults.carried,[10,10,false]);
+    assert(progressionResults.noFalseIncrease);
+    assert.match(progressionResults.advice,/smallest available load increase/);
+    assert(progressionResults.roundTrip);
+    assert.equal(progressionResults.weekComplete,true);
+    assert.equal(progressionResults.weekCount,3);
     for(const width of [320,390,600]){
       await page.setViewportSize({width,height:844});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -121,6 +144,6 @@ const root=path.resolve(__dirname,'..');
     assert.equal(await page.locator('.prog-card').count(),4);
     assert.equal(await page.locator('.prog-card button').count(),4);
     assert.deepEqual(errors,[]);
-    console.log('Passed: exact prescriptions and phases, old active/history migration, no load crossover, unilateral timers, bodyweight, warm-ups, substitutes, RDL swap, progression, import/export and mobile widths.');
+    console.log('Passed: named free-choice workouts, exact prescriptions, legacy active/history migration, independent load estimates, exact prefill, no false PR, unilateral timers, bodyweight, warm-ups, substitutions, import/export and mobile widths.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
