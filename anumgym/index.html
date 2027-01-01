@@ -10,67 +10,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--wine:#7a1c3d;--wine2:#2d0a1a;--pink:#d43f6f;--pink2:#b3479d;--soft:#fce4ec;--cream:#fff8f2;--card:#fff;--gold:#c8a24b;--muted:#7a4060;--faint:#a89497;--line:#eadadd;--bad:#b53a3a;--shadow:0 18px 50px rgba(122,28,61,.12);--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",-apple-system,BlinkMacSystemFont,sans-serif}*{box-sizing:border-box;margin:0;padding:0;letter-spacing:0}body{min-height:100vh;background:var(--cream);color:var(--wine2);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,16px)}button,a{font:inherit}button{border:0;background:none;cursor:pointer}a{color:inherit;text-decoration:none}.hero{background:var(--wine);color:var(--cream);text-align:center;padding:calc(58px + env(safe-area-inset-top,0px)) 24px 42px}.brand{font:700 38px/1.02 var(--serif);margin-bottom:8px}.sub{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:700}.spark{color:var(--gold);font-size:22px;margin:28px 0}.greet{font:700 29px/1.15 var(--serif)}.wrap{max-width:960px;margin:0 auto;padding:28px 16px}.week{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid rgba(122,28,61,.08);border-radius:18px;box-shadow:var(--shadow);margin-bottom:24px}.week>span{flex:none;color:rgba(45,10,26,.45);font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.dots{display:flex;align-items:center;justify-content:space-around;gap:2px;flex:1}.dot{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:24px;color:rgba(45,10,26,.45);font-size:10px;font-weight:700}.pip{width:22px;height:22px;border-radius:50%;background:#f0e8e6;border:1.5px solid #e4d8d6;box-shadow:inset 0 1px 3px rgba(45,10,26,.08)}.dot.on .pip{background:var(--pink);border-color:var(--pink);box-shadow:0 0 0 4px rgba(212,63,111,.12)}.dot.today .pip{background:var(--card);border:2.5px solid var(--pink)}.dot.on.today .pip{background:var(--pink)}.resume{padding:24px;margin-bottom:24px;border:2px solid rgba(212,63,111,.25);border-radius:26px;background:rgba(252,228,236,.62);box-shadow:0 2px 12px rgba(122,28,61,.08)}.kicker{color:var(--pink);font-size:14px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}.resume .title{margin:10px 0 20px;color:rgba(45,10,26,.68);font-size:20px;font-style:italic}.actions{display:grid;gap:12px}.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:12px 20px;border-radius:999px;font-weight:800;font-size:17px}.primary{color:white;background:linear-gradient(135deg,var(--pink),var(--pink2));box-shadow:0 8px 24px rgba(212,63,111,.25)}.ghost{color:rgba(45,10,26,.68);background:white;box-shadow:0 2px 12px rgba(122,28,61,.1)}.next{overflow:hidden;border-radius:30px;background:var(--card);box-shadow:var(--shadow);border:1px solid rgba(122,28,61,.08);margin-bottom:22px}.nextTop{padding:30px 28px 24px;background:linear-gradient(145deg,rgba(252,228,236,.62),rgba(255,255,255,.86));border-bottom:1px solid rgba(212,63,111,.12)}.day{font:700 54px/.96 var(--serif);color:var(--pink);margin:18px 0 8px}.next h1{font:700 24px/1.13 var(--serif);margin-bottom:10px}.focus{color:rgba(45,10,26,.62);font-size:17px;margin-bottom:18px}.chips{display:flex;gap:9px;flex-wrap:wrap}.chips span{padding:4px 13px;border:1px solid rgba(212,63,111,.14);border-radius:999px;background:rgba(255,255,255,.62);color:rgba(45,10,26,.45);font-size:14px}.nextAct{padding:22px 28px 28px}.quick{margin-top:12px}.quick .ghost{min-height:48px;font-size:15px}.chooser{border:1px solid rgba(200,162,75,.28);border-radius:18px;background:#fff;box-shadow:0 2px 12px rgba(122,28,61,.08);overflow:hidden}.chooser summary{list-style:none;padding:17px 20px;color:var(--muted);font-weight:700;cursor:pointer}.chooser summary::-webkit-details-marker{display:none}.cards{padding:0 16px 16px}.card{padding:20px;margin-bottom:14px;border:1px solid rgba(200,162,75,.28);border-radius:18px;background:#fff;box-shadow:0 8px 26px rgba(122,28,61,.08);cursor:pointer}.label{font-size:10px;color:var(--gold);letter-spacing:.22em;text-transform:uppercase;font-weight:800;margin-bottom:6px}.card h2{font:700 22px/1.15 var(--serif);color:var(--wine);margin-bottom:8px}.meta{color:var(--muted);font-size:13px}.woHead{position:sticky;top:0;z-index:3;background:rgba(255,248,242,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(200,162,75,.24);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0}.woTop{display:flex;gap:12px;align-items:center;padding-bottom:10px}.back{min-width:44px;min-height:38px;color:var(--muted);font-size:18px}.woInfo{flex:1;min-width:0}.step{font-size:12px;color:var(--gold);font-weight:800;letter-spacing:.08em;text-transform:uppercase}.exname{color:var(--wine);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar{height:3px;background:rgba(200,162,75,.15)}.fill{height:100%;background:linear-gradient(90deg,var(--wine),var(--gold))}.woBody{padding:20px 16px 120px}.numrow{display:flex;gap:14px;align-items:center;margin-bottom:16px}.num{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--wine);border:2px solid var(--gold);color:var(--gold);font:700 22px var(--serif);flex:none}.warm{background:#f9ede4;color:var(--wine);border-color:rgba(200,162,75,.42);font-size:16px}.rep{flex:1;background:var(--wine);border:1.5px solid var(--gold);border-radius:14px;padding:10px;text-align:center}.rep b{display:block;color:var(--cream);font:700 27px/1 var(--serif)}.rep span{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.08em}.woBody h1{font:700 29px/1.12 var(--serif);color:var(--wine);margin-bottom:16px}.tt{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;margin-bottom:20px;border-radius:999px;background:#000;color:#fff;font-weight:800}.hr{border-top:1.5px solid var(--gold);margin-bottom:18px}.smallHead{font-size:11px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--wine);margin-bottom:14px}.steps{display:grid;gap:10px;margin-bottom:22px;list-style:none}.steps li{display:flex;gap:12px}.steps em{font-style:normal;color:var(--gold);font:700 16px var(--serif);min-width:26px}.panel{border-radius:14px;padding:15px 16px;margin-bottom:12px}.think{background:var(--soft);border:1px solid var(--pink)}.feel{background:#fff;border:1px solid var(--gold)}.avoid{background:#fbeaea;border:1px solid var(--bad)}.pLabel{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}.think .pLabel{color:var(--pink)}.feel .pLabel{color:var(--gold)}.avoid .pLabel{color:var(--bad)}.moves{border:1.5px solid var(--gold);border-radius:18px;background:#fff;padding:18px;box-shadow:0 2px 10px rgba(122,28,61,.08);margin-bottom:18px}.move{display:grid;grid-template-columns:32px 1fr auto;gap:10px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px dashed rgba(200,162,75,.35)}.move:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}.move b{font:700 24px var(--serif);color:var(--gold)}.move h3{font:700 18px var(--serif);color:var(--wine);margin-bottom:4px}.move p{font-size:13px;color:var(--muted)}.move strong{color:var(--wine);white-space:nowrap}.stretch{border:1.5px solid var(--gold);border-radius:18px;background:#fff;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(122,28,61,.08)}.stretchTop{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.stretch h3{font:700 20px var(--serif);color:var(--wine)}.stretch b{color:var(--gold)}.stretch p{color:var(--muted);font-size:14px}.doneWrap{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--cream) 75%,rgba(255,248,242,0));z-index:4}.doneHero{background:var(--wine);color:var(--cream);text-align:center;padding:70px 24px 48px}.doneHero h1{font:700 36px/1.08 var(--serif);color:var(--gold);margin-bottom:12px}.protein{padding:30px 16px}.target{padding:28px;border-radius:20px;text-align:center;background:linear-gradient(135deg,var(--wine),#9b3158);color:#fff;box-shadow:var(--shadow);margin-bottom:22px}.target b{display:block;font:700 70px/1 var(--serif);color:var(--gold)}.homeBtn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border-radius:999px;background:#f9ede4;border:1px solid rgba(122,28,61,.2);color:var(--wine);font-weight:800}.center{text-align:center}.toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:10;padding:13px 16px;border-radius:14px;background:var(--wine2);color:#fff;text-align:center;font-weight:700;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);pointer-events:none;transition:.18s}.toast.show{opacity:1;transform:translateY(0)}@media(min-width:700px){.week{padding:16px 24px;gap:18px}.week>span{font-size:13px}.dot{min-width:34px;font-size:13px}.pip{width:30px;height:30px}.nextTop{padding:36px}.day{font-size:64px}.next h1{font-size:30px}.nextAct{padding:24px 36px 32px}.brand{font-size:52px}}
-/* Eight-week programme */
-.hero{padding:calc(26px + env(safe-area-inset-top,0px)) 14px 23px}
+/* Guided programme */
+.hero{padding:calc(34px + env(safe-area-inset-top,0px)) 14px 28px}
 .brand{font-size:clamp(28px,8vw,44px)}
-.sub,.rep span,.doneHero h1{color:#f2d99e}
-.greet{font:600 16px var(--sans);margin-top:17px}
+.sub,.doneHero h1{color:#f2d99e}
+.greet{font:600 17px var(--sans);margin-top:18px}
 .greet:before,.greet:after{content:"✦";color:#efd296;font-size:13px;margin:0 12px}
-.wrap,.woBody,.doneWrap,.woTop,.protein{max-width:620px;margin:auto}
-.week{box-shadow:none;padding:12px 14px;margin-bottom:18px}
-.wrap{padding:18px 14px 36px}
-.week>span,.dot,.step,.meta,.focus,.muted,.back{color:var(--muted)}
-.pip{width:18px;height:18px}
-.lineup,.spread,.segment,.footnav{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.segment{padding:5px;background:#f8e8eb;border-radius:16px;margin:14px 0 20px}
-.segment button{flex:1;border-radius:12px;padding:9px 0;color:var(--wine);font-weight:bold}
-.segment small{display:block;font-size:12px;font-weight:500}
-.segment [aria-pressed=true]{background:var(--wine);color:white}
-.lineup{flex-wrap:wrap;color:var(--wine);font-weight:700;font-size:18px}
-.nextTop,.nextAct{padding:20px}
-.nextTop{background:linear-gradient(#fff4f5,white);padding-bottom:14px;border:none}
-.nextAct{padding-top:0}
-.next h1{font-size:clamp(25px,6.8vw,32px);line-height:1.16}
-.meta,.muted{font-size:14px}
-.focus{font-size:16px;margin:10px 0 0}
-.primary{background:linear-gradient(115deg,#bc2758,#98347e);min-height:52px}
+.wrap,.woBody,.doneWrap,.woTop{max-width:560px;margin:auto}
+.wrap{padding:24px 16px 38px}
+.step,.back,.meta{color:var(--muted)}
+.next{padding:24px 22px 20px;box-shadow:0 6px 26px #7a1c3d12;margin-bottom:14px}
+.next h1,.woBody h1{font:700 clamp(27px,7.8vw,34px)/1.14 var(--serif);color:var(--wine);margin:10px 0 14px}
+.meta{font-size:15px;font-weight:600}
+.next p{margin:0 0 22px}
+.primary{background:linear-gradient(115deg,#bc2758,#98347e);min-height:54px}
 .textbtn,.guide a,.woBody a:not(.tt){color:var(--wine);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.textbtn{min-height:42px;font-size:15px}
-summary{cursor:pointer;color:var(--wine);font-weight:700;padding:14px 0}
+.textbtn{min-height:46px}
+summary{cursor:pointer;color:var(--wine);font-weight:700;padding:15px 0}
 details{border-bottom:1px solid var(--line)}
 details:last-child{border:0}
 details[open]{padding-bottom:14px}
-.guide,.journal{padding:0 6px}
-.guide h3,.journal h3{font:700 19px var(--serif);color:var(--wine);margin-top:15px}
-.guide p,.journal p,.woBody p,.resume p{margin:6px 0 12px}
-.timeline li{list-style:none;border-top:1px solid var(--line);display:grid;grid-template-columns:54px 1fr;padding:10px 0;font-size:15px}
-.timeline a{font-weight:700;color:var(--wine);text-decoration:underline}
-.timeline button{text-align:left;color:var(--wine);font-weight:bold;width:100%}
+details details{margin-left:10px}
+.next summary{text-align:center;padding:18px 0 0;font-size:15px}
+.next details[open] summary{padding-bottom:12px}
+.guide{padding:0 8px;overflow-wrap:anywhere}
+.guide p,.woBody p{margin:8px 0 14px}
+.guide .ghost{margin:10px 0;border:1px solid var(--line)}
+.timeline{margin-left:20px;color:var(--muted)}
+.timeline li{border-top:1px solid var(--line);padding:10px 0}
+.timeline button{text-align:left;width:100%;color:var(--wine)}
 .timeline small{display:block;font-size:14px;color:var(--muted)}
-.journal{margin-bottom:10px}
-.journal h2,.guide h2{font:700 24px var(--serif);margin:22px 0 4px}
-.woBody{padding-bottom:145px;overflow-wrap:anywhere}
-.rep{padding:14px 8px}
-.rep b{font-size:25px;line-height:1.15}
-.rep span{letter-spacing:0;font-size:14px}
-.woBody h1{margin-bottom:10px}
-.woBody h1 a{font-weight:700;text-decoration-thickness:1px!important;text-underline-offset:5px!important}
-.footnav .homeBtn{min-height:52px;border-radius:50%;min-width:52px;padding:0;font-size:24px}
-.log{background:white;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:15px 0}
+.woTop,.footnav{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.step{text-transform:none;font-size:15px;letter-spacing:0}
+.woBody{padding:18px 20px calc(120px + env(safe-area-inset-bottom,0px));overflow-wrap:anywhere}
+.rep{padding:14px 8px;margin:18px 0}
+.rep b{font:700 22px/1.15 var(--sans)}
+.instruction{font-size:18px;color:var(--wine)}
+.steps{margin:20px 0 4px;gap:14px;font-size:17px}
+.steps em{background:#f7e1e6;color:var(--wine);border-radius:50%;height:26px;text-align:center;font:700 15px/26px var(--sans)}
+.example{display:block;padding:14px 0}
+.example+.meta{display:block;font-size:14px;margin:-6px 0 12px}
+.footnav .homeBtn{min-height:54px;border-radius:50%;min-width:54px;padding:0;font-size:26px}
 .fields{display:flex;gap:12px;flex-wrap:wrap}
 label{display:block;color:var(--muted);font-weight:700;font-size:14px;margin:9px 0 4px;min-width:0}
-.fields label{flex:1;min-width:83px}
-input,select,textarea{display:block;width:100%;border-radius:10px;border:1px solid #bf9aa8;background:#fff;font:400 16px/1.4 var(--sans);padding:10px;margin-top:4px;color:var(--wine2);scroll-margin:115px}
-input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--pink2);outline-offset:2px}
-.history{font-size:15px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.review{padding:12px 14px;background:#fce9ec;border-radius:12px;margin:10px 0;color:var(--wine)}
-.center .textbtn{margin:4px 6px 0}
-.doneHero{padding:54px 16px 40px}
+.fields label{flex:1;min-width:85px}
+input,select{display:block;width:100%;border-radius:10px;border:1px solid #bf9aa8;background:#fff;font:400 16px/1.4 var(--sans);padding:10px;margin-top:4px;color:var(--wine2);scroll-margin:115px}
+:focus-visible{outline:3px solid var(--pink2);outline-offset:2px}
+.history{font-size:15px;padding:10px 0;border-top:1px solid var(--line)}
+.doneHero{padding:64px 16px 54px}
 .doneHero p{max-width:36ch;margin:auto}
-@media(max-width:360px){.nextTop,.nextAct{padding-left:14px;padding-right:14px}.week{padding:10px 6px;gap:4px}.dot{min-width:19px}.week>span{font-size:9px}.segment{gap:2px}.segment button{font-size:15px}.wrap{padding:12px 9px}.btn{font-size:16px}}
+@media(max-width:360px){.wrap{padding:16px 10px}.woBody{padding-left:14px;padding-right:14px}.next{padding:20px 16px 16px}.btn{font-size:16px}.step{font-size:14px}}
 </style>
 </head>
-<body><div id="app"></div><div id="toast" class="toast"></div>
+<body><div id="app"></div>
 <script>
 // Only used to resume a session saved before the programme change.
 const legacyDays=[{label:'WORKOUT 1',title:'Simplified Workout 1',focus:'Glutes, legs, waist and a simple stretch finish',desc:'2 warm-up · 4 exercises · finish',duration:'~30-35 min',ex:[{n:'W1',warm:1,name:'Bodyweight Glute Bridge',reps:'1 x 15',sub:'warm-up · glutes on',q:'bodyweight glute bridge form',steps:['Lie on your back with feet flat, hip-width apart.','Press through your heels and lift your hips into a gentle bridge.','Pause briefly at the top and lightly squeeze the glutes.','Lower slowly and reset between reps.'],think:'Wake the glutes up gently before the main work.',feel:'A warm, light squeeze through the glutes, not the lower back.',avoid:'Arching the lower back · Pushing through toes · Rushing the reps'},{n:'W2',warm:1,name:'Deep Squat Hold',reps:'30 sec',sub:'warm-up · hip opener',q:'deep squat hold form',steps:['Sit low into a comfortable squat with feet flat if possible.','Let your hips open gently and keep your shoulders relaxed.','Breathe slowly and hold balance without forcing depth.','Stand smoothly when the hold is done.'],think:'Sit low, breathe, and open the hips.',feel:'A gentle opening through the hips and inner thighs.',avoid:'Heels lifting aggressively · Holding the breath · Forcing painful depth'},{n:'1',name:'Single Leg Hip Thrust',reps:'3 x 12-20',sub:'each leg · 60 sec rest',q:'single leg hip thrust home workout',steps:['Upper back rests on the sofa, with the working foot planted.','Lift the other leg and keep the hips level.','Drive up through the planted heel and pause at the top.','Lower slowly with control before the next rep.','Finish all reps on one side before switching.'],think:'Heel down. Hips level. Squeeze the working glute.',feel:'A strong glute squeeze on the working side, with a little hamstring.',avoid:'Twisting the hips · Arching the lower back · Pushing through toes · Rushing'},{n:'2',name:'B Stance Kettlebell RDL',reps:'3 x 12-20',sub:'each leg · 60 sec rest',q:'B stance kettlebell RDL form',steps:['One foot goes forward and the other sits slightly behind like a kickstand.','Keep most of the weight on the front leg with soft knees.','Send the hips back while the kettlebell stays close to the front leg.','Stand tall by squeezing the glutes forward.','Switch sides after all reps are complete.'],think:'Hips back. Kettlebell close. Stretch the back of the front leg.',feel:'Hamstring stretch on the front leg and glute work as you stand.',avoid:'Squatting the movement · Rounding the back · Kettlebell drifting forward'},{n:'3',name:'Bulgarian Split Squat',reps:'2 x 10-15',sub:'each leg · 60 sec rest',q:'bulgarian split squat form',steps:['Rest the back foot on the sofa or a chair.','Take a long stance and lean slightly forward.','Lower slowly, keeping the front foot grounded.','Push through the front heel and mid-foot to stand.','Complete one side before switching.'],think:'Long stance. Slow down. Push through the front leg.',feel:'The front-leg glute and thigh working with control.',avoid:'Too short a stance · Knee collapsing inward · Bouncing out of the bottom'},{n:'4',name:'Reverse Crunch',reps:'2 x 10-15',sub:'30 sec rest',q:'reverse crunch form',steps:['Lie on your back with knees bent and feet light.','Curl the pelvis up slightly, lifting the hips a small amount off the floor.','Exhale as the hips lift.','Lower slowly, leading with the pelvis rather than swinging the legs.'],think:'Curl the pelvis. Do not swing the legs.',feel:'Lower abs working through a slow, controlled contraction.',avoid:'Swinging the legs · Using momentum · Pulling on the neck'},{n:'F',type:'flex',name:'Finish',reps:'~3 min',sub:'gentle and slow',st:[['A','Frog Stretch','60 sec','On all fours, take the knees wide and let the hips relax back or down gently. Breathe slowly.','Sharp hip pain or forcing the knees too wide'],['B','Hamstring Stretch','45 sec each side','Stretch one leg at a time. Keep the knee soft and hinge forward until you feel the back of the leg.','Rounding hard through the back or bouncing']]}]},{label:'WORKOUT 2',title:'Simplified Workout Day 2',focus:'Glutes, squats, lunges and hip-opening finish',desc:'2 warm-up · 4 exercises · finish',duration:'~30-35 min',ex:[{n:'W1',warm:1,name:'Frog Rock Backs',reps:'1 x 10',sub:'warm-up · hip opener',q:'frog rock backs stretch',steps:['Start on all fours with knees wide and toes turned slightly out.','Gently rock the hips back toward your heels.','Return to the start with control.','Breathe slowly throughout.'],think:'Move gently and breathe into the hips.',feel:'A soft opening through the hips and inner thighs.',avoid:'Sharp hip pinch · Forcing the knees too wide · Holding the breath'},{n:'W2',warm:1,name:'Bodyweight Squat',reps:'1 x 12',sub:'warm-up · pattern rehearsal',q:'bodyweight squat form',steps:['Stand with feet around shoulder-width and toes slightly turned out.','Sit down slowly and with control.','Keep knees tracking in line with the toes.','Stand smoothly and lightly squeeze at the top.'],think:'Slow and controlled. Knees follow toes.',feel:'Legs, glutes, and hips waking up.',avoid:'Knees caving inward · Heels lifting · Rushing the reps'},{n:'1',name:'Single Leg Glute Bridge',reps:'3 x 15-25',sub:'each leg · 60 sec rest',q:'single leg glute bridge form',steps:['Lie on your back and plant one foot.','Lift the other leg and keep the hips level.','Push through the planted heel and lift the hips smoothly.','Pause at the top, then lower with control.','Finish one side before switching.'],think:'One glute at a time. Push through the heel.',feel:'The working-side glute, with a little hamstring.',avoid:'Twisting the hips · Arching the lower back · Pushing through toes · Rushing'},{n:'2',name:'1.5 Rep Goblet Squat',reps:'3 x 12-20',sub:'60 sec rest',q:'1.5 rep goblet squat form',steps:['Hold the kettlebell at the chest with feet slightly wider than hips.','Sit down between the hips with knees following the toes.','Come halfway up, then go back down to the bottom.','Stand all the way up. That counts as one rep.'],think:'Control the bottom. Full foot on the floor. Stay smooth.',feel:'Glutes, thighs, and hips working through controlled range.',avoid:'Bouncing · Knees collapsing inward · Heels lifting · Rounding the lower back'},{n:'3',name:'Long Stride Reverse Lunge',reps:'2 x 10-15',sub:'each leg · 60 sec rest',q:'long stride reverse lunge form',steps:['Hold the kettlebell at the chest or in a suitcase hold.','Step back into a long stride with a slight forward lean.','Keep the front foot flat and lower slowly.','Push through the front heel and mid-foot to rise.','Alternate or complete one side at a time.'],think:'Long step. Front glute. Control the lowering.',feel:'The front-leg glute and some thigh with good balance.',avoid:'Too short a step · Knee collapsing inward · Pushing through toes · Slamming the back knee'},{n:'4',type:'stamina',name:'Squat Block',reps:'2 ROUNDS',sub:'30 sec hold · 15 pulses · 15 squats',moves:[['A','Deep Squat Hold','30 sec','Sit low into your deepest comfortable squat and hold. Stay still and breathe slowly.'],['B','Squat Pulses','15 reps','Stay low. Rise an inch and drop an inch with small, smooth pulses.'],['C','Bodyweight Squats','15 reps','Stand all the way up, then sit all the way down. Keep reps smooth and knees over toes.']],think:'Stay relaxed but strong. Breathe steadily. Do 2 rounds.',avoid:'Knees collapsing inward · Holding the breath · Forcing painful depth'},{n:'F',type:'flex',name:'Finish',reps:'~2 min',sub:'gentle and slow',st:[['A','Happy Baby Stretch','60 sec','Lie on your back, hold the outer feet, and let the hips sink open. Breathe slowly.','Pulling aggressively or holding the breath'],['B','Frog Stretch','60 sec','On all fours, knees wide. Let the hips relax toward the floor and keep it gentle.','Sharp hip pain or forcing the knees too wide']]}]}];
@@ -78,230 +70,207 @@ const legacyDays=[{label:'WORKOUT 1',title:'Simplified Workout 1',focus:'Glutes,
 
 function ttUrl(q){return "https://www.tiktok.com/search?q="+encodeURIComponent(q)}
 function openTikTok(url){if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return true;let q="";try{q=new URL(url).searchParams.get("q")||""}catch(e){}if(!q)return true;location.href="tiktok://search?keyword="+encodeURIComponent(q);setTimeout(()=>open(url,"_blank","noopener"),700);return false}
-function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
-function streak(){let t=new Date,d=t.getDay(),off=d===0?-6:1-d,m=new Date(t);m.setHours(0,0,0,0);m.setDate(t.getDate()+off);return ['M','T','W','T','F','S','S'].map((l,i)=>{let a=m.getTime()+i*864e5,b=a+864e5-1,on=DB.completedSessions.some(s=>(s.endTime||s.startTime)>=a&&(s.endTime||s.startTime)<=b),today=d===0?i===6:i===d-1;return `<div class="dot ${on?'on':''} ${today?'today':''}"><div class="pip"></div><span>${l}</span></div>`}).join('')}
 function exHtml(x){if(x.type==='stamina')return `<div class="numrow"><div class="num">${x.n}</div><div class="rep"><b>${x.reps}</b></div></div><h1>${esc(x.name)}</h1><div class="hr"></div><div class="moves">${x.moves.map(m=>`<div class="move"><b>${m[0]}</b><div><h3>${esc(m[1])}</h3><p>${esc(m[3])}</p></div><strong>${esc(m[2])}</strong></div>`).join('')}</div><div class="panel think"><div class="pLabel">What to think</div><p>${esc(x.think)}</p></div><div class="panel avoid"><div class="pLabel">Avoid</div><p>${esc(x.avoid)}</p></div>`;if(x.type==='flex')return `<div class="numrow"><div class="num">${x.n}</div><div class="rep"><b>${x.reps}</b></div></div><h1>${esc(x.name)}</h1><div class="hr"></div>${x.st.map(s=>`<div class="stretch"><div class="stretchTop"><h3>${s[0]} · ${esc(s[1])}</h3><b>${esc(s[2])}</b></div><p>${esc(s[3])}</p><p><b>Avoid:</b> ${esc(s[4])}</p><a class="tt" target="_blank" rel="noopener" href="${ttUrl(s[1]+' form')}" onclick="return openTikTok(this.href)">${esc(s[1])} form</a></div>`).join('')}`;return `<div class="numrow">${x.warm?'':'<div class="num">'+esc(x.n)+'</div>'}<div class="rep"><b>${x.reps}</b></div></div><h1>${esc(x.name)}</h1><a class="tt" target="_blank" rel="noopener" href="${ttUrl(x.q)}" onclick="return openTikTok(this.href)">Watch form guide</a><div class="hr"></div><div class="smallHead">How to do it</div><ol class="steps">${x.steps.map((s,i)=>`<li><em>${i+1}.</em><span>${esc(s)}</span></li>`).join('')}</ol><div class="panel think"><div class="pLabel">What to think</div><p>${esc(x.think)}</p></div><div class="panel feel"><div class="pLabel">What you should feel</div><p>${esc(x.feel)}</p></div><div class="panel avoid"><div class="pLabel">Avoid</div><p>${esc(x.avoid)}</p></div>`}
 const moves = {
   "press": {
-    "cue": "Place feet about shoulder-width apart. Keep heels down and hips against the pad. Let knees follow your toes. Lower only as far as you can keep your hips still. Press through both feet.",
     "setup": "Seat",
     "load": "Weight",
     "link": "https://www.puregym.com/exercises/legs/quad-exercises/leg-presses/seated-leg-press/",
-    "progress": "Once you reach the top of the range on both sets on two consecutive visits for that exercise, with at least two reps left, take the smallest available weight increase. Restart at the bottom of the range. If that jump is too big, keep the old weight."
+    "progress": "Keep the same weight until you can do the highest number both times and still feel able to do two more. If that happens on two visits in a row, try the smallest weight increase and go back to the lower number. Stay at the old weight if the jump is too big.",
+    "steps": [
+      "Sit with your hips against the pad. Place your feet shoulder-width apart.",
+      "Keep your heels down and push with both feet.",
+      "Bend your knees slowly, in line with your toes. Stop before your hips lift."
+    ]
   },
   "curl": {
-    "cue": "Select <b>curl</b> on the combined leg extension and curl machine. Line your knees up with its pivot. Place the roller behind your lower legs, just above your heels. Curl your heels under the seat and ease back.",
     "setup": "Seat and roller",
     "load": "Weight",
     "link": "https://www.puregym.com/exercises/legs/hamstring-exercises/hamstring-curls/seated-leg-curl/",
-    "progress": "Once you reach the top of the range on both sets on two consecutive visits for that exercise, with at least two reps left, take the smallest available weight increase. Restart at the bottom of the range. If that jump is too big, keep the old weight."
+    "progress": "Keep the same weight until you can do the highest number both times and still feel able to do two more. If that happens on two visits in a row, try the smallest weight increase and go back to the lower number. Stay at the old weight if the jump is too big.",
+    "steps": [
+      "Choose <b>curl</b>. Line your knees up with the machine’s pivot.",
+      "Adjust the roller so it sits just above your heels.",
+      "Pull your heels under the seat, then ease them back."
+    ]
   },
   "wall": {
-    "cue": "Hands on a wall at chest height, body straight. Bend your elbows, lean in, then press away. Step closer if it feels hard. Scroll to “Wall press-up” on the NHS page.",
     "setup": "Distance from wall",
     "load": "",
     "link": "https://www.nhs.uk/live-well/exercise/strength-exercises/",
-    "progress": "Keep each to one set per scheduled session. Finish with about three comfortable reps left. There is no need for extra sets or arm isolation exercises."
+    "progress": "One round is enough. Stop while you could still do three more with good control.",
+    "steps": [
+      "Put your hands on a wall at chest height.",
+      "Keep your body straight. Bend your elbows and lean in.",
+      "Push away from the wall. Step closer if it feels hard."
+    ]
   },
   "bridge": {
-    "cue": "Lie on your back with knees bent and feet flat. Lift until shoulders, hips and knees form a line. Squeeze your glutes for a moment and lower gently. Avoid arching your back for extra height.",
     "setup": "Bodyweight or dumbbell",
     "load": "Total weight",
     "link": "https://www.puregym.com/exercises/glutes/glute-bridge/glute-bridges/",
-    "progress": "Once you can do <b>2 × 15</b> with a brief pause at the top and two reps to spare on two Day A visits, try <a href=\"https://www.puregym.com/exercises/glutes/glute-bridge/dumbbell-glute-bridges/\" rel=\"noopener noreferrer\" target=\"_blank\">one light dumbbell across the hips</a>. Hold it steady with both hands and restart at <b>2 × 10</b>. Use the same rule for later increases. If the weight is uncomfortable, keep the bodyweight version."
+    "progress": "Once you can do <b>15 lifts twice</b> with a brief pause at the top and enough energy for two more on two Day A visits, try <a href=\"https://www.puregym.com/exercises/glutes/glute-bridge/dumbbell-glute-bridges/\" rel=\"noopener noreferrer\" target=\"_blank\">one light dumbbell across the hips</a>. Hold it steady with both hands and restart at <b>10 lifts twice</b>. Use the same rule for later increases. If the weight is uncomfortable, keep the bodyweight version.",
+    "steps": [
+      "Lie on your back with knees bent and feet flat.",
+      "Lift your hips until your shoulders, hips and knees form a line.",
+      "Squeeze your bottom, pause, then lower gently. Keep your back from arching."
+    ]
   },
   "rdl": {
-    "cue": "Soften your knees. Push your hips back as if closing a door behind you. Keep the weights close to your thighs. Stop when you feel a stretch behind the thighs or before your back starts to round. Stand tall.",
     "setup": "Unloaded or dumbbells",
     "load": "Per hand",
     "link": "https://www.strengthlog.com/dumbbell-romanian-deadlift/",
-    "progress": "Once you reach the top of the range on both sets on two consecutive visits for that exercise, with at least two reps left, take the smallest available weight increase. Restart at the bottom of the range. If that jump is too big, keep the old weight."
+    "progress": "Keep the same weight until you can do the highest number both times and still feel able to do two more. If that happens on two visits in a row, try the smallest weight increase and go back to the lower number. Stay at the old weight if the jump is too big.",
+    "steps": [
+      "Stand with your knees slightly bent.",
+      "Push your hips back as if closing a door behind you.",
+      "Stop when you feel a stretch behind your thighs, before your back rounds. Stand tall."
+    ]
   },
   "row": {
-    "cue": "Set a bench to about 45°. Rest your chest on it and plant your feet. Draw light dumbbells towards your lower ribs, keeping shoulders away from your ears. Lower slowly.",
     "setup": "Bench angle",
     "load": "Per hand",
     "link": "https://www.puregym.com/exercises/back/rows/incline-row/",
-    "progress": "Keep each to one set per scheduled session. Finish with about three comfortable reps left. There is no need for extra sets or arm isolation exercises."
+    "progress": "One round is enough. Stop while you could still do three more with good control.",
+    "steps": [
+      "Set a bench to about 45°. Rest your chest on it, feet on the floor.",
+      "Pull two light dumbbells towards your lower ribs.",
+      "Keep your shoulders away from your ears and lower the weights slowly."
+    ]
   },
   "side": {
-    "cue": "Stack your hips, keep toes facing forwards and lift the straight top leg a little. Stop before you roll back. No band or ankle strap is needed.",
     "setup": "Variation",
     "load": "",
     "link": "https://www.puregym.com/exercises/legs/inner-outer-thigh/side-lying-hip-abduction/",
-    "progress": "Build to 2 × 12 on each side without rolling back. Then pause for a second at the top and restart at 10 per side. One controlled round is enough if time is tight."
+    "progress": "Build to two rounds of 12 on each side without rolling back. Then pause for a second at the top and restart at 10 per side. One controlled round is enough if time is tight.",
+    "steps": [
+      "Lie on your side with one hip directly above the other.",
+      "Keep your top leg straight and toes pointing forwards. Lift it a little, then lower it.",
+      "Keep your hips still. Finish one side, then switch."
+    ]
   },
   "dead": {
-    "cue": "Lie on your back with knees over hips. Exhale as you lower one heel towards the floor, keeping your back still. Alternate sides. Once that feels steady, add the opposite arm reach and gradually straighten the moving leg.",
     "setup": "Heel taps or full",
     "load": "",
     "link": "https://www.puregym.com/exercises/abs/deadbugs/",
-    "progress": "Work from 5 to 8 heel taps per side. When you can keep your back steady, start the opposite arm and leg version at 5 per side."
+    "progress": "Work from 5 to 8 heel taps per side. When you can keep your back steady, start the opposite arm and leg version at 5 per side.",
+    "steps": [
+      "Lie on your back with your knees bent above your hips.",
+      "Breathe out and slowly lower one heel towards the floor. Keep your back still.",
+      "Bring your knee back up, then switch legs."
+    ]
   }
 };
 const days = [
   [
     {
-      "time": "0–3",
       "name": "Easy walk or bike",
       "key": "warm",
-      "reps": "3 min",
-      "rest": "Warm up"
+      "minutes": 3
     },
     {
-      "time": "3–7",
       "name": "Seated leg press",
       "key": "press",
-      "reps": "2 × 10–12",
-      "rest": "75–90 sec"
+      "count": "10–12",
+      "rest": "75–90"
     },
     {
-      "time": "7–11",
       "name": "Seated leg curl",
       "key": "curl",
-      "reps": "2 × 10–12",
-      "rest": "60 sec"
+      "count": "10–12",
+      "rest": "60"
     },
     {
-      "time": "11–12",
       "name": "Wall press-up",
       "key": "wall",
-      "reps": "1 × 8–10",
-      "rest": "Leave 3 good reps"
+      "count": "8–10"
     },
     {
-      "time": "12–16",
       "name": "Floor glute bridge",
       "key": "bridge",
-      "reps": "2 × 10–15",
-      "rest": "60 sec"
+      "count": "10–15",
+      "rest": "60"
     },
     {
-      "time": "16–18",
       "name": "Dead bug",
       "key": "dead",
-      "reps": "1 × 5–8 per side",
-      "rest": "Alternate slowly"
+      "count": "5–8"
     },
     {
-      "time": "18–20",
-      "name": "Record your sets and move to cardio",
-      "key": "record",
-      "reps": "Up to 2 min",
-      "rest": "Use to catch up if needed"
-    },
-    {
-      "time": "20–30",
-      "name": "Brisk treadmill walk",
+      "name": "Treadmill walk",
       "key": "cardio",
-      "reps": "10 min",
-      "rest": "You can talk, singing is hard"
+      "minutes": 10
     }
   ],
   [
     {
-      "time": "0–3",
       "name": "Easy walk or bike",
       "key": "warm",
-      "reps": "3 min",
-      "rest": "Warm up"
+      "minutes": 3
     },
     {
-      "time": "3–7",
-      "name": "Dumbbell Romanian deadlift",
+      "name": "Romanian deadlift",
       "key": "rdl",
-      "reps": "2 × 8–10",
-      "rest": "75–90 sec"
+      "count": "8–10",
+      "rest": "75–90"
     },
     {
-      "time": "7–9",
-      "name": "Chest-supported dumbbell row",
+      "name": "Dumbbell row on a bench",
       "key": "row",
-      "reps": "1 × 10–12",
-      "rest": "Leave 3 good reps"
+      "count": "10–12"
     },
     {
-      "time": "9–13",
       "name": "Seated leg press",
       "key": "press",
-      "reps": "2 × 10–12",
-      "rest": "75–90 sec"
+      "count": "10–12",
+      "rest": "75–90"
     },
     {
-      "time": "13–17",
       "name": "Side-lying leg raise",
       "key": "side",
-      "reps": "2 × 10–12 per side",
-      "rest": "45 sec after both sides"
+      "count": "10–12",
+      "rest": "45"
     },
     {
-      "time": "17–19",
       "name": "Dead bug",
       "key": "dead",
-      "reps": "1 × 5–8 per side",
-      "rest": "Alternate slowly"
+      "count": "5–8"
     },
     {
-      "time": "19–20",
-      "name": "Record your sets and move to cardio",
-      "key": "record",
-      "reps": "1 min",
-      "rest": "Start earlier if ready"
-    },
-    {
-      "time": "20–30",
-      "name": "Brisk treadmill walk or bike",
+      "name": "Treadmill walk or bike",
       "key": "cardio",
-      "reps": "10 min",
-      "rest": "Steady, conversational pace"
+      "minutes": 10
     }
   ],
   [
     {
-      "time": "0–3",
       "name": "Easy walk or bike",
       "key": "warm",
-      "reps": "3 min",
-      "rest": "Warm up"
+      "minutes": 3
     },
     {
-      "time": "3–10",
       "name": "Wall press-up",
       "key": "wall",
-      "reps": "1 × 8–10",
-      "rest": "One round · rest as needed"
+      "count": "8–10"
     },
     {
-      "time": "3–10",
-      "name": "Chest-supported dumbbell row",
+      "name": "Dumbbell row on a bench",
       "key": "row",
-      "reps": "1 × 10–12",
-      "rest": "One round · rest as needed"
+      "count": "10–12"
     },
     {
-      "time": "3–10",
       "name": "Dead bug",
       "key": "dead",
-      "reps": "1 × 5 per side",
-      "rest": "One round · rest as needed"
+      "count": "5"
     },
     {
-      "time": "10–30",
-      "name": "Brisk walk or steady cycle",
+      "name": "Walk or cycle",
       "key": "cardio",
-      "reps": "20 min",
-      "rest": "A flat treadmill is fine"
+      "minutes": 20
     }
   ]
 ];
-const guide = {
-  "Start here": "<p><b>Monday, Day A.</b> Glutes and hamstrings.</p><p><b>Thursday, Day B.</b> Glutes, outer hips and core.</p><p><b>Saturday, Day C if you feel like it.</b> Upper-body practice, core and a longer walk.</p><p>Move these days to suit your week. Leave at least one rest day between A and B. Completing A and B counts as a full week.</p><p><b>Do one set of every move</b> on your first A and your first B. Use the spare time to learn the machines and write down the settings. Use a weight light enough that you could do three more smooth reps when you stop. Practise the deadlift without weights.</p><p>On later visits, use the sets shown below when you feel ready. For 2 × 10, do 10 reps, rest, then do another 10. Finish both sets before moving on. A rep should feel controlled all the way back to the start. Stop if something hurts.</p><p>The times are guides, including setup and rest. If you finish early, start walking early. If you fall behind, keep your rests and drop the second leg curl on A or the second round of side raises on B. Tap an exercise name to see the technique.</p>",
-  "Busy gym & alternatives": "<p><b>If the gym is busy</b>, move to the next available exercise and try the station once more. If the leg press stays busy, use <a href=\"https://www.puregym.com/exercises/legs/quad-exercises/squats/bodyweight-squat/\" rel=\"noopener noreferrer\" target=\"_blank\">bodyweight squats</a> for the same sets and reps. If the bench is taken, skip the row that day and walk longer. If the curl station stays busy, keep the bridges and move on. If the hip hinge feels unfamiliar, practise it unloaded and use Day A’s bridges in place of weighted deadlifts.</p>",
-  "How to progress": "<p><b>Weeks 1 and 2.</b> Learn the movements on the first A and B. Next time, add the listed second sets if you have recovered comfortably. If a second set makes your technique worse, stay at one set for that exercise for another visit.</p><p><b>Weeks 3 to 8.</b> Keep the exercises consistent. At the end of a lower-body set, aim to have two or three more smooth reps left. You never have to train to failure. Add a rep when you can keep the same control.</p><h3>Leg press, seated curl and deadlift</h3><p>Once you reach the top of the range on both sets on two consecutive visits for that exercise, with at least two reps left, take the smallest available weight increase. Restart at the bottom of the range. If that jump is too big, keep the old weight.</p><h3>Glute bridge</h3><p>Once you can do <b>2 × 15</b> with a brief pause at the top and two reps to spare on two Day A visits, try <a href=\"https://www.puregym.com/exercises/glutes/glute-bridge/dumbbell-glute-bridges/\" rel=\"noopener noreferrer\" target=\"_blank\">one light dumbbell across the hips</a>. Hold it steady with both hands and restart at <b>2 × 10</b>. Use the same rule for later increases. If the weight is uncomfortable, keep the bodyweight version.</p><h3>Side-lying leg raise</h3><p>Build to 2 × 12 on each side without rolling back. Then pause for a second at the top and restart at 10 per side. One controlled round is enough if time is tight.</p><h3>Dead bug</h3><p>Work from 5 to 8 heel taps per side. When you can keep your back steady, start the opposite arm and leg version at 5 per side.</p><h3>Wall press-up and supported row</h3><p>Keep each to one set per scheduled session. Finish with about three comfortable reps left. There is no need for extra sets or arm isolation exercises.</p><p><b>Example.</b> On the leg press, 12 reps followed by 10 means you keep the same weight. Once you have two visits of 12 and 12 with good control and two reps to spare, increase by one small step and aim for 10 and 10.</p>",
-  "Walking, arms and waist": "<p>A regular brisk walk is a practical way to add activity without making gym visits longer. Start with a 10-minute walk when it fits your day. Gradually build towards <b>150 minutes of moderate activity a week</b>. At that pace you can talk but singing is hard.</p><p>A and B together give you 20 moderate minutes if you walk or cycle briskly. Day C can bring that to 40.</p><p>An example once you are ready is 30 moderate minutes on five days. On A and B days, a 20-minute walk later completes the 30. On a Day C with 20 minutes of cardio, another 10 minutes completes it.</p><p>The wall press-up and row use your arms indirectly. A and B alone give each movement one set per week. With Day C you practise both twice, closer to general guidance for whole-body training.</p><p>Dead bugs help you control your trunk. Rows exercise your upper back. Neither these movements nor extra arm exercises can reliably target fat loss at your waist or arms. If overall fat loss is appropriate for you, it may change those measurements. This plan assumes no particular weight-loss target.</p>",
-  "Review at weeks 4 and 8": "<p><b>At weeks 4 and 8</b>, check whether the sessions fit 30 minutes, whether you can do more controlled reps or use more weight, and how recovered you feel by your next visit. If you want a size check, use the same sleeve or measure the same relaxed upper arm and waist under similar conditions at the start and each review. These measurements are optional.</p><p>If an injury, health condition or recent change in health affects exercise, get individual advice before starting.</p>",
-  "About this plan": "<p>The exercise timings and progression steps are practical coaching choices for this gym. The studies below inform those choices. They did not test this exact schedule or guarantee a particular change in body shape.</p><p><a href=\"https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/\" rel=\"noopener noreferrer\" target=\"_blank\">NHS adult activity guidelines</a> and <a href=\"https://acsm.org/resistance-training-guidelines-update-2026/\" rel=\"noopener noreferrer\" target=\"_blank\">ACSM resistance training guidance</a>.</p><p><a href=\"https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1542334/full\" rel=\"noopener noreferrer\" target=\"_blank\">Glute growth and resistance training, systematic review</a> and <a href=\"https://pubmed.ncbi.nlm.nih.gov/41630124/\" rel=\"noopener noreferrer\" target=\"_blank\">leg press and muscle growth, MRI study</a>.</p><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179/\" rel=\"noopener noreferrer\" target=\"_blank\">Seated and prone hamstring curls, training study</a>.</p><p><a href=\"https://hummov.awf.wroc.pl/pdf-143162-103926?filename=103926.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Local fat loss, review of 13 studies</a> and <a href=\"https://pubmed.ncbi.nlm.nih.gov/17596787/\" rel=\"noopener noreferrer\" target=\"_blank\">12-week study of one-arm training</a>.</p>"
-};
+const sources = "<p>The exercise timings and progression steps are practical coaching choices for this gym. The studies below inform those choices. They did not test this exact schedule or guarantee a particular change in body shape.</p><p><a href=\"https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/\" rel=\"noopener noreferrer\" target=\"_blank\">NHS adult activity guidelines</a> and <a href=\"https://acsm.org/resistance-training-guidelines-update-2026/\" rel=\"noopener noreferrer\" target=\"_blank\">ACSM resistance training guidance</a>.</p><p><a href=\"https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1542334/full\" rel=\"noopener noreferrer\" target=\"_blank\">Glute growth and resistance training, systematic review</a> and <a href=\"https://pubmed.ncbi.nlm.nih.gov/41630124/\" rel=\"noopener noreferrer\" target=\"_blank\">leg press and muscle growth, MRI study</a>.</p><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179/\" rel=\"noopener noreferrer\" target=\"_blank\">Seated and prone hamstring curls, training study</a>.</p><p><a href=\"https://hummov.awf.wroc.pl/pdf-143162-103926?filename=103926.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Local fat loss, review of 13 studies</a> and <a href=\"https://pubmed.ncbi.nlm.nih.gov/17596787/\" rel=\"noopener noreferrer\" target=\"_blank\">12-week study of one-arm training</a>.</p>";
 const KEY = 'anumGym.sessions.v1';
 const plan = 'saiyaara-v3';
 const titles = ['Glutes and hamstrings','Glutes, outer hips and core','Upper body, core and cardio'];
@@ -309,13 +278,17 @@ const letter = i => 'ABC'[i];
 const fmt = ts => new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const esc = v => String(v ?? '').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mount = body => { document.getElementById('app').innerHTML=body; scrollTo(0,0); };
-let DB, saved, selected;
+let DB, saved;
 function load(){
   try {
     saved=localStorage.getItem(KEY);
     DB=saved===null ? {activeSession:null,completedSessions:[],lastCompletedWorkout:null} : JSON.parse(saved);
     if(!Array.isArray(DB.completedSessions)) throw Error();
     DB.saiyaara ??= {week:1,log:{}};
+    // The old A and B plans had a check-your-log step just before the walk.
+    // Both that step and the old final step now resume on the walk.
+    const a=active();
+    if(a?.plan===plan && !a.walkOnly && a.workoutIndex<2 && a.exerciseIndex===7)a.exerciseIndex=6;
     home();
   } catch {
     mount('<main class="wrap">Your saved workouts could not be opened. Check that browser storage is available and reload. Please keep your site data.</main>');
@@ -344,71 +317,95 @@ const full=()=>did(0)&&did(1);
 const isFirst=i=>i!==2&&!sessions().some(s=>s.workoutIndex===i);
 const dayName=s=>s.plan===plan?'Day '+letter(s.workoutIndex):legacyDays[s.workoutIndex].title;
 const routine=s=>s.plan!==plan?legacyDays[s.workoutIndex].ex:s.walkOnly?
-  [{key:'cardio',name:'Comfortable walk',time:'0–30',reps:'30 min',rest:'Walk at an easy pace'}]:days[s.workoutIndex];
+  [{key:'cardio',name:'Comfortable walk',minutes:30}]:days[s.workoutIndex];
 function greet(){
   const h=new Date().getHours();
   return h<5?'Up early':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Still going strong';
 }
-function target(x,first){
-  return first?x.reps.replace(/^2 ×/,'1 ×'):x.reps;
+const focus=['Legs and glutes','Hips and core','Upper body and a longer walk'];
+const remaining=()=>did(0)?1:0;
+const repeats=(x,first)=>x.rest&&!first;
+function amount(x){
+  if(x.minutes)return x.minutes+' minutes';
+  return x.count+' times'+(['dead','side'].includes(x.key)?' on each side':'');
 }
-function timeline(list,first,jump=false){
+function preview(list,first,jump=false){
   return '<ol class="timeline">'+list.map((x,n)=>{
-    const move=moves[x.key];
-    const label=jump?'<button onclick="go('+n+')">'+x.name+'</button>':move?
-      '<a rel="noopener noreferrer" target="_blank" href="'+move.link+'">'+x.name+'</a>':x.name;
-    return `<li><span class="meta">${x.time}</span><div>${label}<small>${target(x,first)} · ${x.rest}</small></div></li>`;
+    const text=`<b>${x.name}</b><small>${amount(x)}${repeats(x,first)?' · Repeat once if ready':''}</small>`;
+    return `<li>${jump?`<button onclick="forward(${n})">${text}</button>`:text}</li>`;
   }).join('')+'</ol>';
-}
-function intro(i,first){
-  if(i===2)return 'One easy round, then 20 minutes of walking or cycling. Start cardio early if you finish sooner, or just take a comfortable walk.';
-  if(first)return 'First Day '+letter(i)+' visit. Do one set of each move. '+(i===0?
-    'Try bodyweight bridges and heel taps.':'Practise the deadlift without weights.')+' Save your settings and leave three good reps in reserve.';
-  return 'Finish both sets before moving on. Stay at one set if you need more recovery or your form slips. '+(current()>=3?'Leave two or three good reps in reserve.':'Keep the weight light.');
-}
-function advanceButton(){
-  return full()&&!active()&&current()<8?`<button class="btn primary" onclick="advance()">Move to week ${current()+1}</button>`:'';
 }
 function advance(){
   if(!full()||active()||current()>=8)return;
   DB.saiyaara.week++;
   if(save())home();
+  else DB.saiyaara.week--;
 }
-function home(choice){
-  const a=active(), week=current();
-  selected=choice??(a?.plan===plan?a.workoutIndex:!did(0)?0:!did(1)?1:2);
-  mount(`<section class="hero"><div class="brand">Diwale le Jayenge</div><div class="sub">Starring just Anum</div>
-    <div class="greet">${greet()}, Anum</div></section>
-    <main class="wrap"><div class="week"><span>This week</span><div class="dots">${streak()}</div></div>
-    ${a?`<section class="resume"><strong>${a.plan===plan?'Week '+a.week:'Previous programme'} · ${dayName(a)}</strong>
-    <p>Step ${a.exerciseIndex+1} of ${routine(a).length} · ${esc(routine(a)[a.exerciseIndex].name)}</p>
-    <button class="btn primary" onclick="workout()">Resume workout</button>
-    <div class="center"><button class="textbtn" onclick="discard()">Discard session</button></div></section>`:''}
-    <section class="next"><div class="nextTop"><div class="lineup"><span>Week ${week} of 8</span>
-    <span class="meta">${full()?(week===8?'Eight weeks complete!':'Week complete ✓'):'Saiyaara · 30 min'}</span></div>
-    ${full()?`<p class="focus">A and B are done. Day C is optional.</p>${advanceButton()}`:''}
-    <div class="segment" aria-label="Choose a workout">${['Monday','Thursday','Optional'].map((d,i)=>`
-      <button aria-pressed="${selected===i}" onclick="choose(${i})">Day ${letter(i)}${did(i)?' ✓':''}<small>${d}</small></button>`).join('')}</div>
-    <div id="preview"></div></div><div class="nextAct" id="start"></div></section>
-    <section class="journal"><h2>Eight-week log</h2>${journal()}</section>
-    <section class="guide"><h2>Programme guide</h2>${Object.entries(guide).map(([title,body])=>`<details><summary>${title}</summary>${body}</details>`).join('')}</section></main>`);
-  choose(selected);
+function featured(a){
+  if(a){
+    const list=routine(a);
+    return `<div class="meta">${dayName(a)} · Step ${a.exerciseIndex+1} of ${list.length}</div>
+      <h1>${esc(list[a.exerciseIndex].name)}</h1>
+      <button class="btn primary" onclick="workout()">Resume workout</button>
+      <details><summary>Workout options</summary>
+        <button class="textbtn" onclick="discard()">Discard this workout</button>
+      </details>`;
+  }
+  if(full()){
+    return `<div class="meta">Week ${current()} · Both workouts done ✓</div>
+      <h1>${current()===8?'You finished all eight weeks!':'You’re done for the week!'}</h1>
+      <p>Enjoy your rest, Anum. ${current()<8?'You can come back next week.':'You can revisit any workout below.'}</p>
+      ${current()<8?`<button class="btn primary" onclick="advance()">View week ${current()+1}</button>`:''}`;
+  }
+  const i=remaining();
+  const next=did(0)||did(1);
+  return `<div class="meta">Week ${current()} · Day ${letter(i)} · About 30 minutes</div>
+    <h1>${focus[i]}</h1>
+    <p>${next?'One of two workouts done. Leave at least one rest day between them.':
+      isFirst(i)?'Two workouts this week. We’ll take the first one a step at a time.':'A short warm-up, five moves and a walk. Take it at your own pace.'}</p>
+    <button class="btn primary" onclick="start(${i})">Start workout</button>
+    <details><summary>See the exercises</summary>${preview(days[i],isFirst(i))}</details>`;
 }
-function choose(i){
-  selected=i;
-  const first=isFirst(i);
-  document.querySelectorAll('.segment button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-  document.getElementById('preview').innerHTML=`<h1>${titles[i]}</h1>
-    <div class="meta">${i===2?'Saturday if you feel like it':'10 min cardio · Rest a day between A and B'}</div>
-    <p class="focus">${intro(i,first)}</p><details><summary>View the 30-minute plan</summary>${timeline(days[i],first)}</details>`;
-  document.getElementById('start').innerHTML=active()?'<p class="meta">Finish or discard the current workout before starting another.</p>':`
-    <button class="btn primary" onclick="start(${i})">${did(i)?'Repeat':'Start'} Day ${letter(i)}</button>
-    <div class="center">${i===2?'<button class="textbtn" onclick="start(2,true)">Walk only</button>':''}
-    <button class="textbtn" onclick="start(${i},false,true)">Mark complete</button></div>`;
+function otherWorkouts(){
+  return `<details><summary>Other workouts</summary>
+    <p>Pick any two days with at least one rest day in between. Monday and Thursday work well.</p>
+    ${days.map((list,i)=>`<details><summary>Day ${letter(i)} · ${focus[i]}${i===2?' (optional)':''}${did(i)?' ✓':''}</summary>
+      ${i===2?'<p>A and B are enough for the week. If you fancy another visit, you can just walk.</p>':''}
+      ${preview(list,isFirst(i))}
+      <button class="btn ghost" onclick="start(${i})">${did(i)?'Repeat':'Start'} Day ${letter(i)}</button>
+      ${i===2?'<button class="btn ghost" onclick="start(2,true)">Just walk for 30 minutes</button>':''}
+      <button class="textbtn" onclick="start(${i},false,true)">I already did Day ${letter(i)}</button>
+    </details>`).join('')}</details>`;
+}
+function home(){
+  const a=active();
+  mount(`<header class="hero"><div class="brand">Diwale le Jayenge</div><div class="sub">Starring just Anum</div>
+    <div class="greet">${greet()}, Anum</div></header>
+    <main class="wrap">
+      <section class="next">${featured(a)}</section>
+      <div class="guide">
+        ${a?'':otherWorkouts()}
+        ${journal()}
+        <details><summary>How does the plan work?</summary>
+          <p>Do Day A and Day B each week for eight weeks. Leave at least one rest day between them. Day C is always optional.</p>
+          <p>On your first A and B, do each move once through. Follow each screen and tap Next when you’re ready. Your place saves automatically on this device.</p>
+          <p>Use a light weight. You should feel like you could do three more when you stop. Stop if anything hurts.</p>
+          <p>After your first visits you can repeat some moves. If you’re tired or short on time, one round is fine.</p>
+          <details><summary>When should I do more?</summary>
+            <p>In weeks 1 and 2, get comfortable with the moves. From week 3, add one more repetition when it feels smooth. You should still feel able to do two or three more.</p>
+            <p>In weeks 4 and 8, notice what feels easier and whether you feel rested before the next visit.</p>
+            <p>Tap “More help” on a move to see when to try more weight.</p>
+          </details>
+          <details><summary>About the programme</summary>
+            <p>If an injury or change in your health affects exercise, get individual advice before starting.</p>${sources}
+          </details>
+        </details>
+      </div>
+    </main>`);
 }
 function start(i,walkOnly=false,quick=false){
   if(active())return workout();
-  if(quick&&!confirm('Mark Day '+letter(i)+' complete for week '+current()+' without a set log? Add any moderate minutes in the weekly log.'))return;
+  if(quick&&!confirm('Mark Day '+letter(i)+' complete for week '+current()+'?'))return;
   DB.activeSession={id:'sess_'+Date.now(),plan,week:current(),first:isFirst(i),workoutIndex:i,
     exerciseIndex:0,startTime:Date.now(),finished:false,walkOnly,quick,entries:{}};
   if(quick)return finish();
@@ -428,6 +425,7 @@ function go(n){
 function finish(){
   const a=active();
   if(!a)return;
+  const previous=DB.lastCompletedWorkout;
   a.endTime=Date.now();
   a.finished=true;
   a.title=a.plan===plan?titles[a.workoutIndex]:dayName(a);
@@ -436,16 +434,16 @@ function finish(){
   DB.activeSession=null;
   if(!save()){
     DB.completedSessions.pop();
+    DB.lastCompletedWorkout=previous;
     a.finished=false;
     DB.activeSession=a.quick?null:a;
     return;
   }
-  const text=a.plan!==plan?'Your previous workout is saved. Day A is ready when you are.':
-    full()?'A and B are complete. '+(current()===8?'You’ve finished all eight weeks!':'Day C is optional.'):
-    a.workoutIndex===2?'Your optional visit is saved.':'Take at least one rest day before Day '+(did(0)?'B':'A')+'.';
-  mount(`<section class="doneHero"><h1>Diwale le Jayenge!</h1><p>Well done, Anum. ${dayName(a)} saved.</p></section>
-    <main class="protein center"><p>${text}</p><br>${review(current())}
-    <button class="homeBtn" onclick="home()">Back to workouts</button></main>`);
+  const text=a.plan!==plan?'Your workout is saved. You can start the new plan when you’re ready.':
+    full()?(current()===8?'You’ve finished all eight weeks!':'That’s both workouts for the week. Enjoy your rest!'):
+    a.workoutIndex===2?'Your extra visit is saved.':'One workout done. Take at least one rest day before Day '+letter(remaining())+'.';
+  mount(`<section class="doneHero"><h1>Well done, Anum!</h1><p>${text}</p></section>
+    <main class="wrap center"><button class="homeBtn" onclick="home()">Back home</button></main>`);
 }
 function summary(e){
   return [e.setup,e.weight!==''&&e.weight!=null?e.weight+' '+(e.unit||'kg'):'',
@@ -454,102 +452,113 @@ function summary(e){
 function history(s){
   return `<div class="history"><b>${esc(dayName(s))}${s.walkOnly?' · Walk':''} · ${fmt(s.endTime||s.startTime)}</b>
     ${s.quick?' · Quick entry':''}${s.plan===plan?routine(s).map(x=>{
-      const e=s.entries[x.key];
+      const e=s.entries?.[x.key];
       return e&&summary(e)?`<p>${x.name}${moves[x.key]?.load?' ('+moves[x.key].load.toLowerCase()+')':''}${['side','dead'].includes(x.key)?' (per side)':''}<br>${summary(e)}</p>`:'';
-    }).join(''):''}${s.minutes?' · '+esc(s.minutes)+' moderate min':''}</div>`;
-}
-function review(w){
-  return [4,8].includes(w)?`<p class="review">Week ${w} check-in. Does the session fit 30 minutes? Compare controlled reps, weights and how recovered you feel before your next visit.${w===8?' Which exercises would you keep?':''}</p>`:'';
+    }).join(''):''}${s.minutes?' · '+esc(s.minutes)+' min':''}</div>`;
 }
 function journal(){
   const previous=DB.completedSessions.filter(s=>s.plan!==plan);
-  return Array.from({length:8},(_,n)=>{
-    const w=n+1, visits=sessions(w), log=DB.saiyaara.log[w]||{};
-    const cardio=visits.reduce((m,s)=>m+Number(s.minutes||0),0);
-    const status=[0,1,2].map(i=>did(i,w)?letter(i)+' ✓':letter(i)+(i===2?'*':'')).join(' · ');
-    return `<details ${w===current()?'open':''}><summary>Week ${w}　${status}　<span class="meta"><span id="total${w}">${cardio+Number(log.extra||0)}</span> min</span></summary>
-      <div class="muted">* C is optional. ${cardio} moderate minutes logged in workouts.</div>${visits.map(history).join('')}
-      <label>Other moderate minutes<input type="number" inputmode="numeric" min="0" step="1" value="${esc(log.extra)}" oninput="weekly(${w},'extra',this,${cardio})"></label>
-      ${review(w)}<label>Remember for next time<textarea rows="2" placeholder="${({1:'Save machine settings',2:'Try second sets when ready',4:'Timing, technique and recovery',8:'Progress and favourite exercises'})[w]||'How did the session feel?'}" oninput="weekly(${w},'note',this)">${esc(log.note)}</textarea></label></details>`;
-  }).join('')+(previous.length?`<details><summary>Previous workouts (${previous.length})</summary>${previous.map(history).join('')}</details>`:'')+
-    '<p class="meta">Entries save on this browser and device.</p>';
-}
-function weekly(w,key,input,cardio){
-  if(!input.validity.valid)return;
-  const row=DB.saiyaara.log[w]??={};
-  row[key]=input.value;
-  if(key==='extra')document.getElementById('total'+w).textContent=cardio+Number(input.value);
-  save();
+  const weeks=Array.from({length:8},(_,i)=>8-i).map(w=>{
+    const visits=sessions(w), log=DB.saiyaara.log[w]||{};
+    if(!visits.length&&!log.note&&!log.extra)return '';
+    return `<details><summary>Week ${w} · ${visits.length} ${visits.length===1?'visit':'visits'}</summary>
+      ${visits.map(history).join('')}
+      ${log.extra?`<p>Other activity saved · ${esc(log.extra)} min</p>`:''}
+      ${log.note?`<p>Note · ${esc(log.note)}</p>`:''}
+    </details>`;
+  }).join('');
+  if(!weeks&&!previous.length)return '';
+  return `<details><summary>My progress</summary>${weeks}
+    ${previous.length?`<details><summary>Earlier workouts</summary>${previous.map(history).join('')}</details>`:''}
+    <p class="meta">Saved in this browser on this device.</p></details>`;
 }
 function record(key,input){
   if(!input.validity.valid)return;
   const a=active(), x=routine(a)[a.exerciseIndex];
-  if(key==='minutes')a.minutes=input.value;
-  else {
-    const entry=a.entries[x.key]??={};
-    entry[key]=input.value;
-    if(key==='weight')entry.unit=document.getElementById('unit').value;
-  }
+  const entry=a.entries[x.key]??={};
+  entry[key]=input.value;
+  if(key==='weight')entry.unit=document.getElementById('unit').value;
   save();
 }
-function field(label,key,val,kind='number',max=''){
-  return `<label>${label}<input type="${kind}" ${kind==='number'?'min="0" '+(key==='weight'?'step="any" inputmode="decimal"':'step="1" inputmode="numeric"'):''} ${max} value="${esc(val)}" oninput="record('${key}',this)"></label>`;
+function field(label,key,val,kind='number'){
+  return `<label>${label}<input type="${kind}" ${kind==='number'?'min="0" '+(key==='weight'?'step="any" inputmode="decimal"':'step="1" inputmode="numeric"'):''} value="${esc(val)}" oninput="record('${key}',this)"></label>`;
 }
 function logMove(x,a){
   const m=moves[x.key], e=a.entries[x.key]||{};
-  const earlier=sessions().reverse().map(s=>s.entries[x.key]).filter(r=>r&&summary(r));
+  const earlier=sessions().reverse().map(s=>s.entries?.[x.key]).filter(r=>r&&summary(r));
   const last=earlier[0], setup=earlier.find(r=>r.setup)?.setup;
   const paired=['dead','side'].includes(x.key);
-  return `<section class="log"><b>Log your set${target(x,a.first).startsWith('2')?'s':''}</b>
+  const two=repeats(x,a.first);
+  const useWeight=m.load&&(!a.first||!['bridge','rdl'].includes(x.key)||e.weight);
+  return `<details><summary>${useWeight?'Weight and notes':'Notes'} (optional)</summary>
     ${last?`<p class="meta">Last time · ${summary(last)}</p>`:''}
     ${setup&&!last.setup?`<p class="meta">Previous setup · ${esc(setup)}</p>`:''}
     ${field(m.setup,'setup',e.setup,'text')}
-    ${m.load?`<div class="fields">${field(m.load,'weight',e.weight)}
+    ${useWeight?`<div class="fields">${field(m.load,'weight',e.weight)}
       <label>Unit<select id="unit" onchange="record('unit',this)"><option>kg</option><option ${(e.unit||last?.unit)==='lb'?'selected':''}>lb</option></select></label></div>`:''}
-    <div class="fields">${field('Set 1 reps','one',e.one)}
-      ${target(x,a.first).startsWith('2')?field('Set 2 reps','two',e.two):''}</div>
-    <div class="meta">${paired?'Enter reps per side. ':''}Leave unused fields blank.</div></section>`;
+    <div class="fields">${field(two?'First round':'How many times?', 'one',e.one)}
+      ${two?field('Second round','two',e.two):''}</div>
+    <p class="meta">${paired?'Enter the number for one side. ':''}Anything you enter saves automatically.</p></details>`;
 }
+const alternatives={
+  press:'If the leg press is busy, try it again later or do the same number of <a href="https://www.puregym.com/exercises/legs/quad-exercises/squats/bodyweight-squat/" target="_blank" rel="noopener noreferrer">squats without weights</a>.',
+  curl:'If the machine stays busy, skip this move and keep the bridges.',
+  rdl:'If you’re unsure, practise without weights and do <a href="'+moves.bridge.link+'" target="_blank" rel="noopener noreferrer">floor bridges</a> instead of lifting.',
+  row:'If the bench is taken, you can skip this move and walk a little longer. Use lighter weights than the deadlift if needed.',
+  wall:'Step closer to the wall to make it easier.',
+  side:'You don’t need a band or ankle strap.'
+};
 function exercise(x,a){
-  const m=moves[x.key],i=a.workoutIndex;
-  const head=`<div class="rep"><b>${target(x,a.first)}</b><span>${x.rest}</span></div><br>
-    <h1>${m?`<a target="_blank" rel="noopener noreferrer" href="${m.link}">${x.name}</a>`:x.name}</h1>`;
-  if(x.key==='warm')return head+`<p>${intro(i,a.first)}</p><p>Move slowly and stop if anything hurts. If a station is busy, tap the session plan and come back to it once.</p>
-    ${i<2?`<p>Short on time? Keep your rests and drop the second ${i===0?'leg curl set':'round of side raises'}.</p>`:''}`;
-  if(x.key==='record')return head+'<p>Check your settings, weights and actual reps. Tap a move to make changes. If you’re ready, start cardio now.</p>'+history(a);
-  if(x.key==='cardio')return head+`<p>${a.walkOnly?'Enjoy your walk. Only count minutes at a brisk pace.':'Keep a pace where you can talk but singing is hard.'}</p>
-    <div class="log">${field('Moderate minutes completed','minutes',a.minutes)}<p class="meta">These minutes count towards your weekly total.</p></div>`;
+  const m=moves[x.key];
+  if(!m){
+    const cue=x.key==='warm'?
+      'Walk or pedal at an easy pace. Take your time and stop if anything hurts.':
+      a.walkOnly?'Enjoy an easy walk at your own pace.':'Go at a brisk pace where you can still chat.';
+    return `<h1>${x.name}</h1><div class="rep"><b>${amount(x)}</b></div><p class="instruction">${cue}</p>`;
+  }
+  const light=a.first?'Start light. Stop while you could still do three more.':'';
   const tips={
-    rdl:a.first?'Practise without weights today.':'If the hinge feels unfamiliar, practise unloaded and use Day A’s bridges instead of weighted deadlifts.',
-    bridge:a.first?'Start with bodyweight today.':'Use a brief pause at the top.',
-    dead:a.first?'Start with heel taps.':'Alternate slowly and keep your back still.',
-    side:'Left and right together count as one set. Rest after both sides.',
-    press:'If the machine stays busy, try <a href="https://www.puregym.com/exercises/legs/quad-exercises/squats/bodyweight-squat/" target="_blank" rel="noopener noreferrer">bodyweight squats</a> for the same sets and reps.',
-    curl:'If the station stays busy, skip the curl and keep the bridges.',
-    row:'Choose the row weight separately from your deadlift. If the bench is taken, skip the row and walk longer.',
-    wall:'Finish with three good reps left.'
+    press:light, curl:light,
+    rdl:a.first?'Practise without weights today.':'Keep the weights close to your thighs.',
+    bridge:a.first?'Use just your body weight today.':'',
+    dead:'Start with heel taps.',
+    row:'Choose light weights. Stop while you could still do three more.',
+    wall:'Stop while you could still do three more.'
   };
-  return head+`<p>${m.cue}</p><div class="review">${tips[x.key]}</div>${logMove(x,a)}
-    <details><summary>When to progress</summary>${m.progress}</details>
-    <a class="textbtn" href="${m.link}" target="_blank" rel="noopener noreferrer">Open form guide ↗</a>`;
+  const repeat=repeats(x,a.first);
+  const after=repeat?(x.key==='side'?'After both sides, rest for ':'Rest for ')+x.rest+' seconds, then repeat once if you feel ready.':tips[x.key];
+  return `<h1>${x.name}</h1>
+    <div class="rep"><b>${amount(x)}</b></div>
+    ${repeat&&tips[x.key]?`<p class="instruction">${tips[x.key]}</p>`:''}
+    ${after?`<p class="instruction">${after}</p>`:''}
+    <ol class="steps">${m.steps.map((step,i)=>`<li><em>${i+1}</em><span>${step}</span></li>`).join('')}</ol>
+    <a class="example" href="${m.link}" target="_blank" rel="noopener noreferrer">See how it’s done ↗</a>
+    ${x.key==='wall'?'<span class="meta">Find “Wall press-up” on the NHS page.</span>':''}
+    <details><summary>More help</summary>
+      ${alternatives[x.key]?`<p>${alternatives[x.key]}</p>`:''}
+      <p><strong>When you’re ready</strong></p><p>${m.progress}</p>
+    </details>
+    ${logMove(x,a)}`;
 }
 function workout(){
   const a=active();
   if(!a)return home();
   const list=routine(a),n=a.exerciseIndex,x=list[n],last=n===list.length-1,modern=a.plan===plan;
   mount(`<header class="woHead"><div class="woTop"><button class="back" onclick="home()">Home</button>
-    <div class="woInfo"><div class="step">${dayName(a)} · ${n+1} of ${list.length}${modern?' · '+x.time+' min':''}</div>
-    <div class="exname">${esc(x.name)}</div></div></div>
+    <div class="step">${dayName(a)} · Step ${n+1} of ${list.length}</div></div>
     <div class="bar"><div class="fill" style="width:${(n+1)/list.length*100}%"></div></div></header>
     <main class="woBody">${modern?exercise(x,a):exHtml(x)}
-    ${modern?`<details ${x.key==='record'?'open':''}><summary>Session plan · jump to a step</summary>${timeline(list,a.first,true)}</details>
-    <details><summary>Busy gym & alternatives</summary>${guide['Busy gym & alternatives']}</details>`:''}</main>
+    ${modern&&list.length>1?`<details><summary>All exercises</summary>
+      <p>Machine busy? Tap another move and come back later.</p>${preview(list,a.first,true)}</details>`:''}</main>
     <div class="doneWrap footnav">${n?`<button aria-label="Previous step" class="homeBtn" onclick="forward(${n-1})">‹</button>`:''}
-    <button class="btn primary" onclick="forward(${n+1})">${last?'Finish workout':'Next step'}</button></div>`);
+    <button class="btn primary" onclick="forward(${n+1})">${last?'Finish workout':'Next'}</button></div>`);
 }
 function forward(n){
   const invalid=document.querySelector('input:invalid');
-  if(invalid)return invalid.reportValidity();
+  if(invalid){
+    invalid.closest('details').open=true;
+    return invalid.reportValidity();
+  }
   if(n===routine(active()).length)finish();
   else go(n);
 }
