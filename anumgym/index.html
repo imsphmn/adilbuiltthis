@@ -60,6 +60,15 @@ input,select{display:block;width:100%;border-radius:10px;border:1px solid #bf9aa
 .doneHero{padding:64px 16px 54px}
 .doneHero p{max-width:36ch;margin:auto}
 @media(max-width:360px){.wrap{padding:16px 10px}.woBody{padding-left:14px;padding-right:14px}.next{padding:20px 16px 16px}.btn{font-size:16px}.step{font-size:14px}}
+.demo{position:relative;margin:16px 0;isolation:isolate;border-radius:18px;overflow:hidden;background:#fae9e1}
+.demo video{display:block;aspect-ratio:16/9;width:100%;object-fit:contain}
+.demo button{position:absolute;inset:0;width:100%;height:100%;display:flex;justify-content:flex-end;align-items:flex-start;padding:8px}
+.demo button:focus-visible{outline-offset:-4px}
+.demo button::before{content:'';display:block;width:34px;height:34px;border-radius:50%;background:var(--wine);box-shadow:0 2px 8px #41001a26}
+.demo button::after{content:'';position:absolute;right:18px;top:18px;width:0;height:0;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:white}
+.demo button.playing::after{right:20px;width:4px;height:14px;border:solid white;border-width:0 3px}
+.demo[hidden]{display:none}
+.timeline .watch{display:inline-flex;align-items:center;min-height:44px;color:var(--wine);font-weight:bold;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body><div id="app"></div>
@@ -277,7 +286,13 @@ const titles = ['Lower body','Hips and core','Upper body and a longer walk'];
 const letter = i => 'ABC'[i];
 const fmt = ts => new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const esc = v => String(v ?? '').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const mount = body => { document.getElementById('app').innerHTML=body; scrollTo(0,0); };
+function mount(body){
+  const app=document.getElementById('app');
+  app.querySelector('.demo video')?.pause();
+  app.innerHTML=body;
+  scrollTo(0,0);
+  setupVideo();
+}
 let DB, saved;
 function load(){
   try {
@@ -290,6 +305,8 @@ function load(){
     const a=active();
     if(a?.plan===plan && !a.walkOnly && a.workoutIndex<2 && a.exerciseIndex===7)a.exerciseIndex=6;
     home();
+    showPreview();
+    window.addEventListener('hashchange',showPreview);
   } catch {
     mount('<main class="wrap">Your saved workouts could not be opened. Check that browser storage is available and reload. Please keep your site data.</main>');
   }
@@ -331,7 +348,8 @@ function amount(x){
 function preview(list,first,jump=false){
   return '<ol class="timeline">'+list.map((x,n)=>{
     const text=`<b>${x.name}</b><small>${amount(x)}${repeats(x,first)?' · Repeat once if ready':''}</small>`;
-    return `<li>${jump?`<button onclick="forward(${n})">${text}</button>`:text}</li>`;
+    const watch=x.key==='bridge'&&!jump?'<a class="watch" href="#floor-bridge">Watch demo</a>':'';
+    return `<li>${jump?`<button onclick="forward(${n})">${text}</button>`:text}${watch}</li>`;
   }).join('')+'</ol>';
 }
 function advance(){
@@ -507,6 +525,50 @@ const alternatives={
   wall:'Step closer to the wall to make it easier.',
   side:'You don’t need a band or ankle strap.'
 };
+function bridgeVideo(){
+  return `<div class="demo">
+    <video src="./floor-bridge-v1.mp4" poster="./floor-bridge-v1.jpg"
+      aria-label="Floor bridge demonstration" muted playsinline loop preload="metadata"></video>
+    <button type="button" aria-label="Play demonstration"></button>
+  </div><p class="meta" role="status" hidden>Video unavailable. Follow the steps below.</p>`;
+}
+function setupVideo(){
+  const box=document.querySelector('.demo');
+  if(!box)return;
+  const video=box.querySelector('video'), toggle=box.querySelector('button');
+  const update=()=>{
+    toggle.classList.toggle('playing',!video.paused);
+    toggle.setAttribute('aria-label',video.paused?'Play demonstration':'Pause demonstration');
+  };
+  const unavailable=()=>{
+    box.hidden=true;
+    box.nextElementSibling.hidden=false;
+  };
+  video.muted=true;
+  video.onplay=video.onpause=update;
+  video.onerror=unavailable;
+  if(video.error)return unavailable();
+  toggle.onclick=()=>{
+    if(video.paused)video.play().catch(unavailable);
+    else video.pause();
+  };
+  // If the phone blocks autoplay, the poster and the play button stay available.
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(update);
+}
+function instructions(move){
+  return `<ol class="steps">${move.steps.map((step,i)=>`<li><em>${i+1}</em><span>${step}</span></li>`).join('')}</ol>`;
+}
+function showPreview(){
+  if(location.hash!=='#floor-bridge'){
+    if(document.querySelector('#bridge-preview'))home();
+    return;
+  }
+  mount(`<header class="woHead"><div class="woTop"><a class="back" href="#">Home</a>
+    <div class="step">Day A · Exercise demo</div></div></header>
+    <main class="woBody" id="bridge-preview">
+      <h1>Floor bridge</h1>${bridgeVideo()}${instructions(moves.bridge)}
+    </main>`);
+}
 function exercise(x,a){
   const m=moves[x.key];
   if(!m){
@@ -530,8 +592,9 @@ function exercise(x,a){
     <div class="rep"><b>${amount(x)}</b></div>
     ${repeat&&tips[x.key]?`<p class="instruction">${tips[x.key]}</p>`:''}
     ${after?`<p class="instruction">${after}</p>`:''}
-    <ol class="steps">${m.steps.map((step,i)=>`<li><em>${i+1}</em><span>${step}</span></li>`).join('')}</ol>
-    <a class="example" href="${m.link}" target="_blank" rel="noopener noreferrer">See how it’s done ↗</a>
+    ${x.key==='bridge'?bridgeVideo():''}
+    ${instructions(m)}
+    ${x.key==='bridge'?'':`<a class="example" href="${m.link}" target="_blank" rel="noopener noreferrer">See how it’s done ↗</a>`}
     ${x.key==='wall'?'<span class="meta">Find “Wall press-up” on the NHS page.</span>':''}
     <details><summary>More help</summary>
       ${alternatives[x.key]?`<p>${alternatives[x.key]}</p>`:''}
