@@ -69,6 +69,29 @@ input,select{display:block;width:100%;border-radius:10px;border:1px solid #bf9aa
 .demo button.playing::after{right:20px;width:4px;height:14px;border:solid white;border-width:0 3px}
 .demo[hidden]{display:none}
 .timeline .watch{display:inline-flex;align-items:center;min-height:44px;color:var(--wine);font-weight:bold;text-decoration:underline;text-underline-offset:3px}
+.guide .library-link{display:flex;align-items:center;gap:12px;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--line)}
+.library-link img{border-radius:50%;width:48px;height:48px}
+.library-link::after,.movie-list a::after{content:"›";margin-left:auto;font:24px var(--sans)}
+.movie-hero{display:flex;align-items:center;gap:18px;padding:20px;background:var(--wine);color:#fff8f2;border-radius:22px}
+.movie-hero img{aspect-ratio:1;flex:none;width:38%;max-width:145px;border-radius:17px}
+.movie-hero h1{font:700 clamp(24px,7vw,33px)/1.1 var(--serif);margin-bottom:8px}
+.movie-hero p{font-size:15px}
+.movie-list h2{font:700 22px var(--serif);color:var(--wine);margin:24px 0 6px}
+.movie-list a{display:flex;align-items:center;gap:14px;min-height:78px;font-weight:bold;border-bottom:1px solid var(--line);padding:10px 0}
+.movie-list a img{width:30%;max-width:132px;aspect-ratio:16/9;border-radius:10px}
+.movie-list a::after{color:var(--wine)}
+.demo-nav{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
+.demo-nav a{font-weight:700;color:var(--wine);padding:10px 0}
+
+.preview-head{display:flex;gap:12px;align-items:center;font:700 15px var(--sans);color:var(--muted);margin:0 0 16px}
+.preview-head img{width:52px;height:52px;border-radius:50%}
+.timeline li:has(.watch){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.timeline li .watch{font-size:14px;flex:none}
+.video-choice{display:flex;gap:6px;padding:4px;background:#f9e5e8;border-radius:14px;margin-top:16px}
+.video-choice button{flex:1;min-height:42px;font-weight:700;color:var(--wine);border-radius:11px}
+.video-choice button[aria-pressed=true]{color:white;background:var(--wine)}
+.video-choice+#cardio-demo .demo{margin-top:8px}
+@media(max-width:360px){.movie-hero{gap:12px;padding:14px}.movie-hero p{font-size:14px}}
 </style>
 </head>
 <body><div id="app"></div>
@@ -84,7 +107,6 @@ const moves = {
   "press": {
     "setup": "Seat",
     "load": "Weight",
-    "link": "https://www.puregym.com/exercises/legs/quad-exercises/leg-presses/seated-leg-press/",
     "progress": "Keep the same weight until you can do the highest number both times and still feel able to do two more. If that happens on two visits in a row, try the smallest weight increase and go back to the lower number. Stay at the old weight if the jump is too big.",
     "steps": [
       "Sit with your hips against the pad. Place your feet shoulder-width apart.",
@@ -95,7 +117,6 @@ const moves = {
   "curl": {
     "setup": "Seat and roller",
     "load": "Weight",
-    "link": "https://www.puregym.com/exercises/legs/hamstring-exercises/hamstring-curls/seated-leg-curl/",
     "progress": "Keep the same weight until you can do the highest number both times and still feel able to do two more. If that happens on two visits in a row, try the smallest weight increase and go back to the lower number. Stay at the old weight if the jump is too big.",
     "steps": [
       "Choose <b>curl</b>. Line your knees up with the machine’s pivot.",
@@ -106,7 +127,6 @@ const moves = {
   "wall": {
     "setup": "Distance from wall",
     "load": "",
-    "link": "https://www.nhs.uk/live-well/exercise/strength-exercises/",
     "progress": "One round is enough. Stop while you could still do three more with good control.",
     "steps": [
       "Put your hands on a wall at chest height.",
@@ -117,8 +137,7 @@ const moves = {
   "bridge": {
     "setup": "Bodyweight or dumbbell",
     "load": "Total weight",
-    "link": "https://www.puregym.com/exercises/glutes/glute-bridge/glute-bridges/",
-    "progress": "Once you can do <b>15 lifts twice</b> with a brief pause at the top and enough energy for two more on two Day A visits, try <a href=\"https://www.puregym.com/exercises/glutes/glute-bridge/dumbbell-glute-bridges/\" rel=\"noopener noreferrer\" target=\"_blank\">one light dumbbell across the hips</a>. Hold it steady with both hands and restart at <b>10 lifts twice</b>. Use the same rule for later increases. If the weight is uncomfortable, keep the bodyweight version.",
+    "progress": "Once you can do <b>15 lifts twice</b> with a brief pause at the top and enough energy for two more on two Day A visits, try <a href=\"#weighted-bridge\">one light dumbbell across the hips</a>. Hold it steady with both hands and restart at <b>10 lifts twice</b>. Use the same rule for later increases. If the weight is uncomfortable, keep the bodyweight version.",
     "steps": [
       "Lie on your back with knees bent and feet flat.",
       "Lift your hips until your shoulders, hips and knees form a line.",
@@ -128,7 +147,6 @@ const moves = {
   "rdl": {
     "setup": "Unloaded or dumbbells",
     "load": "Per hand",
-    "link": "https://www.strengthlog.com/dumbbell-romanian-deadlift/",
     "progress": "Keep the same weight until you can do the highest number both times and still feel able to do two more. If that happens on two visits in a row, try the smallest weight increase and go back to the lower number. Stay at the old weight if the jump is too big.",
     "steps": [
       "Stand with your knees slightly bent.",
@@ -139,7 +157,6 @@ const moves = {
   "row": {
     "setup": "Bench angle",
     "load": "Per hand",
-    "link": "https://www.puregym.com/exercises/back/rows/incline-row/",
     "progress": "One round is enough. Stop while you could still do three more with good control.",
     "steps": [
       "Set a bench to about 45°. Rest your chest on it, feet on the floor.",
@@ -150,7 +167,6 @@ const moves = {
   "side": {
     "setup": "Variation",
     "load": "",
-    "link": "https://www.puregym.com/exercises/legs/inner-outer-thigh/side-lying-hip-abduction/",
     "progress": "Build to two rounds of 12 on each side without rolling back. Then pause for a second at the top and restart at 10 per side. One controlled round is enough if time is tight.",
     "steps": [
       "Lie on your side with one hip directly above the other.",
@@ -161,7 +177,6 @@ const moves = {
   "dead": {
     "setup": "Heel taps or full",
     "load": "",
-    "link": "https://www.puregym.com/exercises/abs/deadbugs/",
     "progress": "Work from 5 to 8 heel taps per side. When you can keep your back steady, start the opposite arm and leg version at 5 per side.",
     "steps": [
       "Lie on your back with your knees bent above your hips.",
@@ -348,8 +363,9 @@ function amount(x){
 function preview(list,first,jump=false){
   return '<ol class="timeline">'+list.map((x,n)=>{
     const text=`<b>${x.name}</b><small>${amount(x)}${repeats(x,first)?' · Repeat once if ready':''}</small>`;
-    const watch=x.key==='bridge'&&!jump?'<a class="watch" href="#floor-bridge">Watch demo</a>':'';
-    return `<li>${jump?`<button onclick="forward(${n})">${text}</button>`:text}${watch}</li>`;
+    if(jump)return `<li><button onclick="forward(${n})">${text}</button></li>`;
+    const slug=clips[demoKey(x,first)][0];
+    return `<li><span>${text}</span><a class="watch" href="#${slug}" aria-label="Watch ${x.name} demo">Watch demo</a></li>`;
   }).join('')+'</ol>';
 }
 function advance(){
@@ -401,6 +417,7 @@ function home(){
     <main class="wrap">
       <section class="next">${featured(a)}</section>
       <div class="guide">
+        <a class="library-link" aria-label="Exercise demos" href="#demos"><img src="./guide-v2.jpg" alt="">Exercise demos</a>
         ${a?'':otherWorkouts()}
         ${journal()}
         <details><summary>How does the plan work?</summary>
@@ -466,7 +483,7 @@ function summary(e){
   return [e.setup,e.weight!==''&&e.weight!=null?e.weight+' '+(e.unit||'kg'):'',
     e.one?'Set 1 · '+e.one:'',e.two?'Set 2 · '+e.two:''].filter(Boolean).map(esc).join(' / ');
 }
-function history(s){
+function savedVisit(s){
   return `<div class="history"><b>${esc(dayName(s))}${s.walkOnly?' · Walk':''} · ${fmt(s.endTime||s.startTime)}</b>
     ${s.quick?' · Quick entry':''}${s.plan===plan?routine(s).map(x=>{
       const e=s.entries?.[x.key];
@@ -479,14 +496,14 @@ function journal(){
     const visits=sessions(w), log=DB.saiyaara.log[w]||{};
     if(!visits.length&&!log.note&&!log.extra)return '';
     return `<details><summary>Week ${w} · ${visits.length} ${visits.length===1?'visit':'visits'}</summary>
-      ${visits.map(history).join('')}
+      ${visits.map(savedVisit).join('')}
       ${log.extra?`<p>Other activity saved · ${esc(log.extra)} min</p>`:''}
       ${log.note?`<p>Note · ${esc(log.note)}</p>`:''}
     </details>`;
   }).join('');
   if(!weeks&&!previous.length)return '';
   return `<details><summary>My progress</summary>${weeks}
-    ${previous.length?`<details><summary>Earlier workouts</summary>${previous.map(history).join('')}</details>`:''}
+    ${previous.length?`<details><summary>Earlier workouts</summary>${previous.map(savedVisit).join('')}</details>`:''}
     <p class="meta">Saved in this browser on this device.</p></details>`;
 }
 function record(key,input){
@@ -518,19 +535,70 @@ function logMove(x,a){
     <p class="meta">${paired?'Enter the number for one side. ':''}Anything you enter saves automatically.</p></details>`;
 }
 const alternatives={
-  press:'If the leg press is busy, try it again later or do the same number of <a href="https://www.puregym.com/exercises/legs/quad-exercises/squats/bodyweight-squat/" target="_blank" rel="noopener noreferrer">squats without weights</a>.',
+  press:'If the leg press is busy, try it again later or do the same number of <a href="#squat">squats without weights</a>.',
   curl:'If the machine stays busy, skip this move and keep the bridges.',
-  rdl:'If you’re unsure, practise without weights and do <a href="'+moves.bridge.link+'" target="_blank" rel="noopener noreferrer">floor bridges</a> instead of lifting.',
+  rdl:'If you’re unsure, practise without weights and do <a href="#floor-bridge">floor bridges</a> instead of lifting.',
   row:'If the bench is taken, you can skip this move and walk a little longer. Use lighter weights than the deadlift if needed.',
   wall:'Step closer to the wall to make it easier.',
   side:'You don’t need a band or ankle strap.'
 };
-function bridgeVideo(){
+// One clip per movement. Only the selected video is mounted.
+const clips={
+  press:['leg-press','Seated leg press'],
+  curl:['leg-curl','Seated leg curl'],
+  wall:['wall-press-up','Wall press-up'],
+  bridge:['floor-bridge','Floor bridge'],
+  dead:['dead-bug','Dead bug · heel taps'],
+  rdl:['hip-hinge','Romanian deadlift · no weights'],
+  row:['bench-row','Dumbbell row on a bench'],
+  side:['side-leg-raise','Side-lying leg raise'],
+  walk:['treadmill','Treadmill walk'],
+  bike:['bike','Exercise bike'],
+  squat:['squat','Bodyweight squat'],
+  weighted:['dumbbell-deadlift','Romanian deadlift · dumbbells'],
+  loaded:['weighted-bridge','Bridge with a dumbbell'],
+  reach:['dead-bug-reach','Dead bug · arm and leg reach']
+};
+const demoGroups=[
+  ['Day A',['press','curl','wall','bridge','dead']],
+  ['More moves on Day B',['rdl','row','side']],
+  ['Walking and cycling',['walk','bike']],
+  ['Other versions',['squat','weighted','loaded','reach']]
+];
+const extraSteps={
+  walk:['Start with an easy walk.','Stand tall and let your arms swing naturally.','For a brisk walk, choose a pace where you can still chat.'],
+  bike:['Sit comfortably with your feet on the pedals.','Start slowly and pedal smoothly.','Choose a pace where you can still chat.'],
+  squat:['Stand with both feet flat.','Sit back and bend your knees, keeping your heels down.','Push through both feet to stand up.'],
+  weighted:['Hold a dumbbell in each hand and soften your knees.','Push your hips back. Keep the weights close to your thighs.',moves.rdl.steps[2]],
+  loaded:['Lie on your back with knees bent and feet flat. Hold one light dumbbell steady across your hips with both hands.',...moves.bridge.steps.slice(1)],
+  reach:['Lie on your back with knees above your hips and arms reaching up.','Slowly reach one arm back and extend the opposite leg. Keep your back still.','Return to the start and switch sides.']
+};
+function demoKey(x,first){
+  if(x.minutes)return 'walk';
+  return x.key==='rdl'&&!first?'weighted':x.key;
+}
+function movie(key){
+  const [slug,name]=clips[key];
   return `<div class="demo">
-    <video src="./floor-bridge-v1.mp4" poster="./floor-bridge-v1.jpg"
-      aria-label="Floor bridge demonstration" muted playsinline loop preload="metadata"></video>
+    <video src="./${slug}-v2.mp4" poster="./${slug}-v2.jpg" aria-label="${name} demonstration"
+      muted playsinline loop preload="metadata"></video>
     <button type="button" aria-label="Play demonstration"></button>
-  </div><p class="meta" role="status" hidden>Video unavailable. Follow the steps below.</p>`;
+  </div><p class="meta" role="status" hidden>Video unavailable. You can still follow the written guide.</p>`;
+}
+function cardioVideo(x){
+  if(!/bike|cycle/i.test(x.name))return movie('walk');
+  return `<div class="video-choice" role="group" aria-label="Choose a demonstration">
+    <button aria-pressed="true" onclick="selectCardio(this,'walk')">Walk</button>
+    <button aria-pressed="false" onclick="selectCardio(this,'bike')">Bike</button>
+    </div><div id="cardio-demo">${movie('walk')}</div>`;
+}
+function selectCardio(button,key){
+  if(button.getAttribute('aria-pressed')==='true')return;
+  for(const item of button.parentElement.children)item.setAttribute('aria-pressed',item===button);
+  const slot=document.getElementById('cardio-demo');
+  slot.querySelector('video').pause();
+  slot.innerHTML=movie(key);
+  setupVideo();
 }
 function setupVideo(){
   const box=document.querySelector('.demo');
@@ -558,16 +626,43 @@ function setupVideo(){
 function instructions(move){
   return `<ol class="steps">${move.steps.map((step,i)=>`<li><em>${i+1}</em><span>${step}</span></li>`).join('')}</ol>`;
 }
+function demoHeader(){
+  return `<header class="woHead"><nav class="woTop demo-nav">
+    <a href="#">Home</a>
+    ${location.hash==='#demos'?'':'<a href="#demos">All demos</a>'}
+    ${active()?'<a href="#resume">Resume workout</a>':''}
+  </nav></header>`;
+}
+function library(){
+  mount(`${demoHeader()}<main class="wrap movie-list" id="demo-page">
+    <section class="movie-hero">
+      <img src="./guide-v2.jpg" alt="Your curly-haired guide in her pink pelwani top">
+      <div><h1>Exercise demos</h1><p>Tap a move to watch. Your workout stays where you left it.</p></div>
+    </section>
+    ${demoGroups.map(([heading,keys])=>`<h2>${heading}</h2>
+      ${keys.map(key=>{
+        const [slug,name]=clips[key];
+        return `<a aria-label="${name}" href="#${slug}"><img alt="" loading="lazy" src="./${slug}-v2.jpg"><span>${name}</span></a>`;
+      }).join('')}`).join('')}
+  </main>`);
+}
 function showPreview(){
-  if(location.hash!=='#floor-bridge'){
-    if(document.querySelector('#bridge-preview'))home();
+  const slug=location.hash.slice(1);
+  if(slug==='demos')return library();
+  if(slug==='resume'&&active()){
+    window.history.replaceState(null,'',location.pathname+location.search);
+    return workout();
+  }
+  const key=Object.keys(clips).find(k=>clips[k][0]===slug);
+  if(!key){
+    if(document.getElementById('demo-page'))home();
     return;
   }
-  mount(`<header class="woHead"><div class="woTop"><a class="back" href="#">Home</a>
-    <div class="step">Day A · Exercise demo</div></div></header>
-    <main class="woBody" id="bridge-preview">
-      <h1>Floor bridge</h1>${bridgeVideo()}${instructions(moves.bridge)}
-    </main>`);
+  const currentMove=moves[key]||{steps:extraSteps[key]};
+  mount(`${demoHeader()}<main class="woBody" id="demo-page">
+    <div class="preview-head"><img alt="" src="./guide-v2.jpg">Exercise demo</div>
+    <h1>${clips[key][1]}</h1>${movie(key)}${instructions(currentMove)}
+  </main>`);
 }
 function exercise(x,a){
   const m=moves[x.key];
@@ -575,7 +670,7 @@ function exercise(x,a){
     const cue=x.key==='warm'?
       'Walk or pedal at an easy pace. Take your time and stop if anything hurts.':
       a.walkOnly?'Enjoy an easy walk at your own pace.':'Go at a brisk pace where you can still chat.';
-    return `<h1>${x.name}</h1><div class="rep"><b>${amount(x)}</b></div><p class="instruction">${cue}</p>`;
+    return `<h1>${x.name}</h1><div class="rep"><b>${amount(x)}</b></div><p class="instruction">${cue}</p>${cardioVideo(x)}`;
   }
   const light=a.first?'Start light. Stop while you could still do three more.':'';
   const tips={
@@ -592,13 +687,13 @@ function exercise(x,a){
     <div class="rep"><b>${amount(x)}</b></div>
     ${repeat&&tips[x.key]?`<p class="instruction">${tips[x.key]}</p>`:''}
     ${after?`<p class="instruction">${after}</p>`:''}
-    ${x.key==='bridge'?bridgeVideo():''}
+    ${movie(demoKey(x,a.first))}
     ${instructions(m)}
-    ${x.key==='bridge'?'':`<a class="example" href="${m.link}" target="_blank" rel="noopener noreferrer">See how it’s done ↗</a>`}
-    ${x.key==='wall'?'<span class="meta">Find “Wall press-up” on the NHS page.</span>':''}
     <details><summary>More help</summary>
       ${alternatives[x.key]?`<p>${alternatives[x.key]}</p>`:''}
       <p><strong>When you’re ready</strong></p><p>${m.progress}</p>
+      ${x.key==='dead'?'<a class="example" href="#dead-bug-reach">Watch the arm and leg reach</a>':''}
+      ${x.key==='rdl'?`<a class="example" href="#${a.first?'dumbbell-deadlift':'hip-hinge'}">Watch the version ${a.first?'with dumbbells':'without weights'}</a>`:''}
     </details>
     ${logMove(x,a)}`;
 }
