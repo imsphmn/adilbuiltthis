@@ -63,6 +63,10 @@ input,select{display:block;width:100%;border-radius:10px;border:1px solid #bf9aa
 .demo{position:relative;margin:16px 0;isolation:isolate;border-radius:18px;overflow:hidden;background:#fae9e1}
 .demo video{display:block;aspect-ratio:16/9;width:100%;object-fit:contain}
 .demo button{position:absolute;inset:0;width:100%;height:100%;display:flex;justify-content:flex-end;align-items:flex-start;padding:8px}
+.demo.wide video{aspect-ratio:770/630;object-fit:cover}
+.demo.square video{aspect-ratio:1;object-fit:cover}
+.demo.square button{align-items:flex-end}
+.demo.square button::after{top:auto;bottom:18px}
 .demo button:focus-visible{outline-offset:-4px}
 .demo button::before{content:'';display:block;width:34px;height:34px;border-radius:50%;background:var(--wine);box-shadow:0 2px 8px #41001a26}
 .demo button::after{content:'';position:absolute;right:18px;top:18px;width:0;height:0;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:white}
@@ -92,6 +96,28 @@ input,select{display:block;width:100%;border-radius:10px;border:1px solid #bf9aa
 .video-choice button[aria-pressed=true]{color:white;background:var(--wine)}
 .video-choice+#cardio-demo .demo{margin-top:8px}
 @media(max-width:360px){.movie-hero{gap:12px;padding:14px}.movie-hero p{font-size:14px}}
+/* Rest between the two rounds of a movement */
+.round-hint{display:block;font-size:15px;color:#ffe9da;margin:0 0 5px}
+.round-ready{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:14px;background:#f8dee7;color:var(--wine);font-size:18px;font-weight:700}
+.break{padding:18px 20px 40px;text-align:center}
+.break .portrait{display:block;width:84px;height:84px;border-radius:50%;margin:4px auto 12px;border:3px solid white;box-shadow:0 3px 14px #74274014}
+.break h1{font:700 clamp(28px,7.8vw,36px)/1.15 var(--serif);color:var(--wine);margin:8px 0 12px}
+.break p{margin:8px auto 14px;max-width:33ch}
+.dial{position:relative;width:clamp(158px,29vh,230px);aspect-ratio:1;margin:18px auto;display:grid;place-items:center;border-radius:50%;background:white}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:5}
+.dial .track{stroke:#f5dce3}
+.dial .remaining{stroke:var(--pink);stroke-linecap:round}
+.dial time{font-size:clamp(43px,8vh,64px);font-weight:700;color:var(--wine);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.break .next-up{font-size:18px;margin-bottom:22px}
+.break .next-up strong{display:block;color:var(--wine)}
+.break .choices{display:flex;gap:10px;max-width:390px;margin:0 auto 12px}
+.break .choices button{font-size:16px;padding:10px 6px}
+.break .mute{font-size:14px;color:var(--muted);font-weight:700;min-height:42px;padding:7px 12px}
+.break .try{max-width:350px;margin:20px auto 6px}
+#mini-rest{color:var(--wine);font-weight:700}
+@media(max-height:680px){.break{padding-top:10px}.break .portrait{width:58px;height:58px}.dial{margin:12px auto}.break .next-up{margin:10px auto}}
+.round-ready .textbtn{font-size:14px;line-height:1.25;max-width:106px;min-height:44px;padding:4px}
 </style>
 </head>
 <body><div id="app"></div>
@@ -196,13 +222,13 @@ const days = [
       "name": "Seated leg press",
       "key": "press",
       "count": "10–12",
-      "rest": "75–90"
+      "rest": 90
     },
     {
       "name": "Seated leg curl",
       "key": "curl",
       "count": "10–12",
-      "rest": "60"
+      "rest": 60
     },
     {
       "name": "Wall press-up",
@@ -213,7 +239,7 @@ const days = [
       "name": "Floor bridge",
       "key": "bridge",
       "count": "10–15",
-      "rest": "60"
+      "rest": 60
     },
     {
       "name": "Dead bug",
@@ -236,7 +262,7 @@ const days = [
       "name": "Romanian deadlift",
       "key": "rdl",
       "count": "8–10",
-      "rest": "75–90"
+      "rest": 90
     },
     {
       "name": "Dumbbell row on a bench",
@@ -247,13 +273,13 @@ const days = [
       "name": "Seated leg press",
       "key": "press",
       "count": "10–12",
-      "rest": "75–90"
+      "rest": 90
     },
     {
       "name": "Side-lying leg raise",
       "key": "side",
       "count": "10–12",
-      "rest": "45"
+      "rest": 45
     },
     {
       "name": "Dead bug",
@@ -307,6 +333,7 @@ function mount(body){
   app.innerHTML=body;
   scrollTo(0,0);
   setupVideo();
+  syncClock();
 }
 let DB, saved;
 function load(){
@@ -319,10 +346,12 @@ function load(){
     // Both that step and the old final step now resume on the walk.
     const a=active();
     if(a?.plan===plan && !a.walkOnly && a.workoutIndex<2 && a.exerciseIndex===7)a.exerciseIndex=6;
-    home();
+    if(!location.hash&&roundRest(active()))workout();
+    else home();
     showPreview();
     window.addEventListener('hashchange',showPreview);
   } catch {
+    DB=null;
     mount('<main class="wrap">Your saved workouts could not be opened. Check that browser storage is available and reload. Please keep your site data.</main>');
   }
 }
@@ -341,7 +370,7 @@ function save(){
     return false;
   }
 }
-const active=()=>DB.activeSession&&!DB.activeSession.finished?DB.activeSession:null;
+const active=()=>DB?.activeSession&&!DB.activeSession.finished?DB.activeSession:null;
 const current=()=>DB.saiyaara.week;
 const sessions=week=>DB.completedSessions.filter(s=>s.plan===plan&&(!week||s.week===week));
 const did=(i,week=current())=>sessions(week).some(s=>s.workoutIndex===i);
@@ -379,6 +408,7 @@ function featured(a){
     const list=routine(a);
     return `<div class="meta">${dayName(a)} · Step ${a.exerciseIndex+1} of ${list.length}</div>
       <h1>${esc(list[a.exerciseIndex].name)}</h1>
+      ${roundRest(a)?'<p id="mini-rest" role="timer"></p>':''}
       <button class="btn primary" onclick="workout()">Resume workout</button>
       <details><summary>Workout options</summary>
         <button class="textbtn" onclick="discard()">Discard this workout</button>
@@ -417,7 +447,7 @@ function home(){
     <main class="wrap">
       <section class="next">${featured(a)}</section>
       <div class="guide">
-        <a class="library-link" aria-label="Exercise demos" href="#demos"><img src="./guide-v2.jpg" alt="">Exercise demos</a>
+        <a class="library-link" aria-label="Exercise demos" href="#demos"><img src="./guide-v3.jpg" alt="">Exercise demos</a>
         ${a?'':otherWorkouts()}
         ${journal()}
         <details><summary>How does the plan work?</summary>
@@ -425,6 +455,7 @@ function home(){
           <p>On your first A and B, do each move once through. Follow each screen and tap Next when you’re ready. Your place saves automatically on this device.</p>
           <p>Use a light weight. You should feel like you could do three more when you stop. Stop if anything hurts.</p>
           <p>After your first visits you can repeat some moves. If you’re tired or short on time, one round is fine.</p>
+          <p>For two rounds, tap the button after the first round. For side raises, do both sides first. Keep the app open to hear the rest alert. <a href="#rest-timer">Try the timer</a></p>
           <details><summary>When should I do more?</summary>
             <p>In weeks 1 and 2, get comfortable with the moves. From week 3, add one more repetition when it feels smooth. You should still feel able to do two or three more.</p>
             <p>In weeks 4 and 8, notice what feels easier and whether you feel rested before the next visit.</p>
@@ -453,13 +484,15 @@ function discard(){
 function go(n){
   const a=active();
   if(!a||n<0||n>=routine(a).length)return;
+  const prior=a.exerciseIndex;
   a.exerciseIndex=n;
-  if(save())workout();
+  if(save())workout();else a.exerciseIndex=prior;
 }
 function finish(){
   const a=active();
   if(!a)return;
-  const previous=DB.lastCompletedWorkout;
+  const previous=DB.lastCompletedWorkout, breaks=a.breaks;
+  delete a.breaks;
   a.endTime=Date.now();
   a.finished=true;
   a.title=a.plan===plan?titles[a.workoutIndex]:dayName(a);
@@ -469,6 +502,7 @@ function finish(){
   if(!save()){
     DB.completedSessions.pop();
     DB.lastCompletedWorkout=previous;
+    if(breaks)a.breaks=breaks;
     a.finished=false;
     DB.activeSession=a.quick?null:a;
     return;
@@ -579,8 +613,11 @@ function demoKey(x,first){
 }
 function movie(key){
   const [slug,name]=clips[key];
-  return `<div class="demo">
-    <video src="./${slug}-v2.mp4" poster="./${slug}-v2.jpg" aria-label="${name} demonstration"
+  // Keep the full height and only crop the unused sides of the studio.
+  const frame=['wall','squat','rdl','weighted','bike'].includes(key)?'square':
+    ['press','curl','row','walk'].includes(key)?'wide':'full';
+  return `<div class="demo ${frame}">
+    <video src="./${slug}-v3.mp4" poster="./${slug}-v3.jpg" aria-label="${name} demonstration"
       muted playsinline loop preload="metadata"></video>
     <button type="button" aria-label="Play demonstration"></button>
   </div><p class="meta" role="status" hidden>Video unavailable. You can still follow the written guide.</p>`;
@@ -636,18 +673,23 @@ function demoHeader(){
 function library(){
   mount(`${demoHeader()}<main class="wrap movie-list" id="demo-page">
     <section class="movie-hero">
-      <img src="./guide-v2.jpg" alt="Your curly-haired guide in her pink pelwani top">
+      <img src="./guide-v3.jpg" alt="Your curly-haired guide in her pink pelwani top">
       <div><h1>Exercise demos</h1><p>Tap a move to watch. Your workout stays where you left it.</p></div>
     </section>
     ${demoGroups.map(([heading,keys])=>`<h2>${heading}</h2>
       ${keys.map(key=>{
         const [slug,name]=clips[key];
-        return `<a aria-label="${name}" href="#${slug}"><img alt="" loading="lazy" src="./${slug}-v2.jpg"><span>${name}</span></a>`;
+        return `<a aria-label="${name}" href="#${slug}"><img alt="" loading="lazy" src="./${slug}-v3.jpg"><span>${name}</span></a>`;
       }).join('')}`).join('')}
   </main>`);
 }
 function showPreview(){
   const slug=location.hash.slice(1);
+  if(slug==='rest-timer')return timerPreview();
+  if(sampleRest||document.getElementById('sample')){
+    sampleRest=null;
+    if(!slug)return home();
+  }
   if(slug==='demos')return library();
   if(slug==='resume'&&active()){
     window.history.replaceState(null,'',location.pathname+location.search);
@@ -660,10 +702,177 @@ function showPreview(){
   }
   const currentMove=moves[key]||{steps:extraSteps[key]};
   mount(`${demoHeader()}<main class="woBody" id="demo-page">
-    <div class="preview-head"><img alt="" src="./guide-v2.jpg">Exercise demo</div>
+    <div class="preview-head"><img alt="" src="./guide-v3.jpg">Exercise demo</div>
     <h1>${clips[key][1]}</h1>${movie(key)}${instructions(currentMove)}
   </main>`);
 }
+// Keep the deadline with this specific session and exercise. Never infer a set
+// from a weight entry, a video loop or time spent looking at instructions.
+const restTime=r=>Math.max(0,Math.ceil((r.until-Date.now())/1000));
+const clockText=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function roundRest(a){
+  if(a?.plan!==plan||a.first)return null;
+  const x=routine(a)?.[a.exerciseIndex], r=a.breaks?.[x?.key];
+  return x?.rest&&Number.isFinite(r?.until)&&r.seconds>0?r:null;
+}
+let sampleRest=null, restTick, wake, requesting=false, audioContext;
+let soundOn=true;
+try{soundOn=localStorage.getItem('anumGym.restSound')!=='off'}catch{}
+function enableChime(){
+  if(!soundOn)return;
+  try{
+    audioContext??=new (window.AudioContext||window.webkitAudioContext)();
+    audioContext.resume().catch(()=>{});
+  }catch{}
+}
+function toggleSound(button){
+  // Restoring a saved countdown on reload needs a fresh user gesture for audio.
+  if(!soundOn||audioContext)soundOn=!soundOn;
+  try{localStorage.setItem('anumGym.restSound',soundOn?'on':'off')}catch{}
+  enableChime();
+  button.textContent=soundOn&&audioContext?'Sound on':'Sound off';
+  button.setAttribute('aria-pressed',!!(soundOn&&audioContext));
+}
+function signalReady(){
+  if(document.hidden)return;
+  try{navigator.vibrate?.(150)}catch{}
+  if(!soundOn||audioContext?.state!=='running')return;
+  const ac=audioContext, tone=ac.createOscillator(), volume=ac.createGain(), t=ac.currentTime;
+  tone.frequency.value=760;
+  volume.gain.setValueAtTime(0,t);
+  volume.gain.linearRampToValueAtTime(.09,t+.018);
+  volume.gain.exponentialRampToValueAtTime(.0001,t+.65);
+  tone.connect(volume).connect(ac.destination);
+  tone.start(t);tone.stop(t+.66);
+}
+function keepScreen(){
+  return !document.hidden&&!!document.getElementById('rest-clock');
+}
+function releaseScreen(){
+  const old=wake;wake=null;
+  old?.release().catch(()=>{});
+}
+async function updateScreen(){
+  if(!keepScreen())return releaseScreen();
+  if(!navigator.wakeLock||requesting||wake)return;
+  requesting=true;
+  try{
+    const lock=await navigator.wakeLock.request('screen');
+    if(!keepScreen())return await lock.release();
+    wake=lock;
+    lock.addEventListener('release',()=>{if(wake===lock)wake=null});
+  }catch{}finally{requesting=false}
+}
+function timerState(){
+  return sampleRest||roundRest(active());
+}
+function refreshClock(){
+  const r=timerState();
+  if(!r)return clearInterval(restTick);
+  const seconds=restTime(r);
+  const dial=document.getElementById('rest-clock'),mini=document.getElementById('mini-rest');
+  if(mini)mini.textContent=seconds?'Rest · '+clockText(seconds)+' left':'Ready for round 2';
+  if(dial){
+    dial.textContent=clockText(seconds);
+    document.querySelector('.remaining').style.strokeDashoffset=100*(1-Math.min(1,seconds/r.seconds));
+  }
+  if(seconds)return;
+  clearInterval(restTick);
+  if(Date.now()-r.until<2500)signalReady();
+  if(dial){
+    if(sampleRest)timerPreview(true);
+    else workout();
+  }
+}
+function syncClock(){
+  clearInterval(restTick);
+  updateScreen();
+  const r=timerState();
+  if(!r)return;
+  if(restTime(r)>0||document.getElementById('rest-clock')){
+    restTick=setInterval(refreshClock,250);
+    refreshClock();
+  }else{
+    const mini=document.getElementById('mini-rest');
+    if(mini)mini.textContent='Ready for round 2';
+  }
+}
+function recheckClock(){
+  if(document.hidden)return releaseScreen();
+  updateScreen();
+  if(document.getElementById('rest-clock'))refreshClock();
+}
+document.addEventListener('visibilitychange',recheckClock);
+window.addEventListener('pageshow',recheckClock);
+window.addEventListener('pagehide',releaseScreen);
+
+function startBreak(){
+  const a=active(),x=routine(a)[a.exerciseIndex];
+  if(!repeats(x,a.first)||roundRest(a)||!entriesValid())return;
+  enableChime();
+  a.breaks??={};
+  a.breaks[x.key]={seconds:x.rest,until:Date.now()+x.rest*1000};
+  if(!save()){delete a.breaks[x.key];return}
+  workout();
+}
+function changeBreak(extend){
+  const r=timerState();
+  if(!r)return;
+  const previous={...r};
+  if(extend){
+    enableChime();
+    r.seconds+=15;
+    r.until=Math.max(Date.now(),r.until)+15000;
+  }else r.until=Date.now();
+  if(!sampleRest&&!save()){Object.assign(r,previous);return}
+  if(extend)syncClock();
+  else if(sampleRest)timerPreview(true);
+  else workout();
+}
+function breakPage(a,x){
+  const demo=!a;
+  mount(`<header class="woHead"><div class="woTop">
+    ${demo?'<a class="back" href="#">Home</a>':'<button class="back" onclick="home()">Home</button>'}
+    <div class="step">${demo?'Timer preview':dayName(a)+' · First round done'}</div>
+    </div></header>
+    <main class="wrap break">
+      <img class="portrait" src="./guide-v3.jpg" alt="">
+      <h1>Take a breather</h1>
+      <div class="dial">
+        <svg viewBox="0 0 108 108" aria-hidden="true"><circle class="track" cx="54" cy="54" r="50"/><circle class="remaining" pathLength="100" stroke-dasharray="100" cx="54" cy="54" r="50"/></svg>
+        <time role="timer" aria-label="Rest remaining" id="rest-clock"></time>
+      </div>
+      <p class="next-up">Up next<strong>${x.name} · ${amount(x)}</strong></p>
+      <div class="choices">
+        <button class="btn ghost" onclick="changeBreak(true)">+15 seconds</button>
+        <button class="btn primary" onclick="changeBreak(false)">I’m ready</button>
+      </div>
+      ${demo?'':`<div><button class="textbtn" onclick="go(${a.exerciseIndex+1})">Skip the second round</button></div>`}
+      <button class="mute" aria-pressed="${!!(soundOn&&audioContext)}" onclick="toggleSound(this)">${soundOn?(audioContext?'Sound on':'Tap for sound'):'Sound off'}</button>
+    </main>`);
+}
+// A short, separate preview lets a first-time visitor try the timer without
+// starting a workout or changing the number of rounds.
+function timerPreview(done=false){
+  sampleRest=null;
+  const running=roundRest(active());
+  if(running&&restTime(running)){
+    window.history.replaceState(null,'',location.pathname+location.search);
+    return workout();
+  }
+  mount(`<header class="woHead"><div class="woTop"><a class="back" href="#">Home</a><div class="step">Timer preview</div></div></header>
+    <main class="wrap break" id="sample"><img class="portrait" src="./guide-v3.jpg" alt="">
+    <h1 role="status">${done?'Ready for round 2':'Try the rest timer'}</h1>
+    <p>${done?'Go again when you feel ready.':'Tap the button as if you’ve finished your first round. This practice rest lasts 10 seconds.'}</p>
+    <button class="btn primary try" onclick="tryRest()">${done?'Try again':'First round done'}</button>
+    <p class="meta">This won’t count as a workout.</p></main>`);
+}
+function tryRest(){
+  enableChime();
+  sampleRest={until:Date.now()+10000,seconds:10};
+  breakPage(null,days[0][1]);
+}
+
 function exercise(x,a){
   const m=moves[x.key];
   if(!m){
@@ -682,10 +891,12 @@ function exercise(x,a){
     wall:'Stop while you could still do three more.'
   };
   const repeat=repeats(x,a.first);
-  const after=repeat?(x.key==='side'?'After both sides, rest for ':'Rest for ')+x.rest+' seconds, then repeat once if you feel ready.':tips[x.key];
+  const second=!!roundRest(a);
+  const after=repeat&&!second?(x.key==='side'?'After both sides, tap below for a ':'Tap below after round 1 for a ')+x.rest+'-second rest.':'';
   return `<h1>${x.name}</h1>
-    <div class="rep"><b>${amount(x)}</b></div>
-    ${repeat&&tips[x.key]?`<p class="instruction">${tips[x.key]}</p>`:''}
+    ${second?`<div class="round-ready"><span role="status">Ready for round 2, Anum!</span><button class="textbtn" onclick="forward(${a.exerciseIndex+1})">Skip the second round</button></div>`:''}
+    <div class="rep">${repeat?`<span class="round-hint">Round ${second?2:1} of 2</span>`:''}<b>${amount(x)}</b></div>
+    ${tips[x.key]?`<p class="instruction">${tips[x.key]}</p>`:''}
     ${after?`<p class="instruction">${after}</p>`:''}
     ${movie(demoKey(x,a.first))}
     ${instructions(m)}
@@ -701,6 +912,10 @@ function workout(){
   const a=active();
   if(!a)return home();
   const list=routine(a),n=a.exerciseIndex,x=list[n],last=n===list.length-1,modern=a.plan===plan;
+  const rest=roundRest(a);
+  if(rest&&restTime(rest))return breakPage(a,x);
+  const firstRound=modern&&repeats(x,a.first)&&!rest;
+  const action=firstRound?(x.key==='side'?'Both sides done':'First round done'):rest?'Round 2 done':last?'Finish workout':'Next';
   mount(`<header class="woHead"><div class="woTop"><button class="back" onclick="home()">Home</button>
     <div class="step">${dayName(a)} · Step ${n+1} of ${list.length}</div></div>
     <div class="bar"><div class="fill" style="width:${(n+1)/list.length*100}%"></div></div></header>
@@ -708,14 +923,18 @@ function workout(){
     ${modern&&list.length>1?`<details><summary>All exercises</summary>
       <p>Machine busy? Tap another move and come back later.</p>${preview(list,a.first,true)}</details>`:''}</main>
     <div class="doneWrap footnav">${n?`<button aria-label="Previous step" class="homeBtn" onclick="forward(${n-1})">‹</button>`:''}
-    <button class="btn primary" onclick="forward(${n+1})">${last?'Finish workout':'Next'}</button></div>`);
+    <button class="btn primary" onclick="${firstRound?'startBreak()':`forward(${n+1})`}">${action}</button></div>`);
 }
-function forward(n){
+function entriesValid(){
   const invalid=document.querySelector('input:invalid');
   if(invalid){
     invalid.closest('details').open=true;
     return invalid.reportValidity();
   }
+  return true;
+}
+function forward(n){
+  if(!entriesValid())return;
   if(n===routine(active()).length)finish();
   else go(n);
 }
